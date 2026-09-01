@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "_pwa.html" %}
+    <title>{% block title %}Librarian | EduPulse ERP{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900">
+    <div class="min-h-screen flex">
+      <aside class="w-72 bg-slate-900 text-slate-100 p-5 hidden md:flex md:flex-col">
+        <div class="text-lg font-semibold mb-6 tracking-wide">EduPulse ERP</div>
+        <div class="text-xs uppercase text-slate-400 mb-2">Librarian</div>
+        <nav class="space-y-1 text-sm">
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/librarian/">Dashboard</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/librarian/books">Books</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/librarian/issues">Issue/Return</a>
+        </nav>
+        <div class="mt-auto pt-6">
+          <a class="block px-3 py-2 rounded border border-slate-700 hover:bg-slate-800 text-sm" href="/logout">Logout</a>
+        </div>
+      </aside>
+      <main class="flex-1 p-6 md:p-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div id="flash-toast-wrap" class="fixed top-4 right-4 z-50 space-y-2 w-full max-w-sm">
+              {% for category, message in messages %}
+                <div class="px-4 py-2 rounded shadow border text-sm {% if category == 'error' %}bg-red-100 border-red-200 text-red-800{% else %}bg-emerald-100 border-emerald-200 text-emerald-800{% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      (function () {
+        const wrap = document.getElementById("flash-toast-wrap");
+        if (!wrap) return;
+        setTimeout(() => { wrap.style.display = "none"; }, 4500);
+      })();
+    </script>
+  </body>
+</html>

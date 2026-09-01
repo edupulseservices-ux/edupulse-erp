@@ -1,0 +1,121 @@
+{% extends "teacher/base.html" %}
+{% block title %}Results | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Results</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Add Result</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="results_class_name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="results_class_section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+        </select>
+      </div>
+      <input type="hidden" name="class_id" id="results_class_id">
+      <select name="student_id" id="results_student_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Student</option>
+      </select>
+      <select name="subject_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Subject</option>
+        {% for item in subjects %}
+          <option value="{{ item.id }}">{{ item.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="academic_year_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Academic Year</option>
+        {% for item in years %}
+          <option value="{{ item.id }}">{{ item.name }}</option>
+        {% endfor %}
+      </select>
+      <input name="exam_name" class="w-full border rounded px-3 py-2" placeholder="Exam name" required>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="marks_obtained" type="number" step="0.01" class="w-full border rounded px-3 py-2" placeholder="Marks obtained">
+        <input name="max_marks" type="number" step="0.01" class="w-full border rounded px-3 py-2" placeholder="Max marks">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="grade" class="w-full border rounded px-3 py-2" placeholder="Grade">
+        <input name="remarks" class="w-full border rounded px-3 py-2" placeholder="Remarks">
+      </div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Save</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Recent Results</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Student</th>
+            <th>Subject</th>
+            <th>Exam</th>
+            <th>Marks</th>
+            <th>Entered By</th>
+            <th>Last Edited By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in items %}
+            <tr class="border-b">
+              <td class="py-2">{{ row.student.full_name }}</td>
+              <td>{{ row.subject.name }}</td>
+              <td>{{ row.exam_name }}</td>
+              <td>{{ row.marks_obtained }}/{{ row.max_marks }}</td>
+              <td>{{ row.creator.full_name if row.creator else "-" }}</td>
+              <td>{{ row.updater.full_name if row.updater else "-" }}</td>
+              <td class="py-2">
+                <a class="text-blue-600 mr-3" href="/teacher/results/{{ row.id }}/edit">Edit</a>
+                <form method="post" action="/teacher/results/{{ row.id }}/delete" class="inline" onsubmit="return confirm('Delete this result?');">
+                  <button class="text-red-600" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const resultsClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const classNameEl = document.getElementById("results_class_name");
+  const classSectionEl = document.getElementById("results_class_section");
+  const classIdEl = document.getElementById("results_class_id");
+  const studentSelect = document.getElementById("results_student_id");
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections() {
+    classSectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  async function updateClassId() {
+    const name = classNameEl.value;
+    const section = classSectionEl.value;
+    const match = resultsClassData.find(c => c.name === name && c.section === section);
+    const classId = match ? match.id : "";
+    classIdEl.value = classId;
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    if (!classId) return;
+    studentSelect.innerHTML = "<option value=''>Loading...</option>";
+    const res = await fetch(`/teacher/students?class_id=${classId}`);
+    const data = await res.json();
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    data.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      studentSelect.appendChild(opt);
+    });
+  }
+  classNameEl.addEventListener("change", updateClassId);
+  classSectionEl.addEventListener("change", updateClassId);
+  fillSections();
+</script>
+{% endblock %}

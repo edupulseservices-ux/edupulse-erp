@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPulse ERP - School Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/blueprint.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-brand">
+                    <h1>EduPulse ERP</h1>
+                    <span class="brand-subtitle">School Management System</span>
+                </div>
+                <div class="navbar-menu" id="navbarMenu">
+                    <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+                    <a href="#" class="nav-link" data-page="students">Students</a>
+                    <a href="#" class="nav-link" data-page="attendance">Attendance</a>
+                    <a href="#" class="nav-link" data-page="fees">Fees</a>
+                    <a href="#" class="nav-link" data-page="grades">Grades</a>
+                    <a href="#" class="nav-link" data-page="reports">Reports</a>
+                </div>
+                <div class="navbar-right">
+                    <button class="btn-user" id="userBtn">
+                        <span id="userName">Login</span>
+                        <span class="dropdown-icon">▼</span>
+                    </button>
+                    <div class="dropdown-menu" id="userDropdown">
+                        <a href="#" class="dropdown-item" id="profileLink">Profile</a>
+                        <a href="#" class="dropdown-item" id="settingsLink">Settings</a>
+                        <hr>
+                        <a href="#" class="dropdown-item" id="logoutBtn">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Login Page -->
+            <div id="loginPage" class="page active">
+                <div class="login-container">
+                    <div class="blueprint-frame login-frame">
+                        <div class="frame-corner top-left"></div>
+                        <div class="frame-corner top-right"></div>
+                        <div class="frame-corner bottom-left"></div>
+                        <div class="frame-corner bottom-right"></div>
+                        
+                        <h2>Authentication</h2>
+                        <div class="dimension-marker">320px</div>
+                        
+                        <form id="loginForm" class="form">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" required placeholder="Enter username">
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" name="password" required placeholder="Enter password">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                            <p class="form-footer">Don't have an account? <a href="#" id="registerToggle">Register here</a></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="registerPage" class="page">
+                <div class="login-container">
+                    <div class="blueprint-frame login-frame">
+                        <div class="frame-corner top-left"></div>
+                        <div class="frame-corner top-right"></div>
+                        <div class="frame-corner bottom-left"></div>
+                        <div class="frame-corner bottom-right"></div>
+                        
+                        <h2>Registration</h2>
+                        <div class="dimension-marker">320px</div>
+                        
+                        <form id="registerForm" class="form">
+                            <div class="form-group">
+                                <label for="regUsername">Username</label>
+                                <input type="text" id="regUsername" name="username" required placeholder="Choose username">
+                            </div>
+                            <div class="form-group">
+                                <label for="regEmail">Email</label>
+                                <input type="email" id="regEmail" name="email" required placeholder="Enter email">
+                            </div>
+                            <div class="form-group">
+                                <label for="regFirstName">First Name</label>
+                                <input type="text" id="regFirstName" name="first_name" placeholder="First name">
+                            </div>
+                            <div class="form-group">
+                                <label for="regLastName">Last Name</label>
+                                <input type="text" id="regLastName" name="last_name" placeholder="Last name">
+                            </div>
+                            <div class="form-group">
+                                <label for="regPassword">Password</label>
+                                <input type="password" id="regPassword" name="password" required placeholder="Create password">
+                            </div>
+                            <div class="form-group">
+                                <label for="regRole">Role</label>
+                                <select id="regRole" name="role">
+                                    <option value="student">Student</option>
+                                    <option value="teacher">Teacher</option>
+                                    <option value="parent">Parent</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Register</button>
+                            <p class="form-footer">Already have an account? <a href="#" id="loginToggle">Login here</a></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <p class="page-subtitle">Welcome back to EduPulse ERP</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="blueprint-card">
+                        <div class="card-corner top-left"></div>
+                        <div class="card-corner top-right"></div>
+                        <div class="card-corner bottom-left"></div>
+                        <div class="card-corner bottom-right"></div>
+                        <div class="dimension-marker-sm">120px</div>
+                        
+                        <div class="card-icon">👥</div>
+                        <h3>Total Students</h3>
+                        <p class="card-value" id="totalStudents">0</p>
+                    </div>
+
+                    <div class="blueprint-card">
+                        <div class="card-corner top-left"></div>
+                        <div class="card-corner top-right"></div>
+                        <div class="card-corner bottom-left"></div>
+                        <div class="card-corner bottom-right"></div>
+                        <div class="dimension-marker-sm">120px</div>
+                        
+                        <div class="card-icon">📋</div>
+                        <h3>Attendance Today</h3>
+                        <p class="card-value" id="attendanceToday">0%</p>
+                    </div>
+
+                    <div class="blueprint-card">
+                        <div class="card-corner top-left"></div>
+                        <div class="card-corner top-right"></div>
+                        <div class="card-corner bottom-left"></div>
+                        <div class="card-corner bottom-right"></div>
+                        <div class="dimension-marker-sm">120px</div>
+                        
+                        <div class="card-icon">💰</div>
+                        <h3>Pending Fees</h3>
+                        <p class="card-value" id="pendingFees">0</p>
+                    </div>
+
+                    <div class="blueprint-card">
+                        <div class="card-corner top-left"></div>
+                        <div class="card-corner top-right"></div>
+                        <div class="card-corner bottom-left"></div>
+                        <div class="card-corner bottom-right"></div>
+                        <div class="dimension-marker-sm">120px</div>
+                        
+                        <div class="card-icon">📊</div>
+                        <h3>Avg Performance</h3>
+                        <p class="card-value" id="avgPerformance">0%</p>
+                    </div>
+                </div>
+
+                <div class="blueprint-section">
+                    <div class="section-corner top-left"></div>
+                    <div class="section-corner top-right"></div>
+                    <div class="section-corner bottom-left"></div>
+                    <div class="section-corner bottom-right"></div>
+                    
+                    <h3>Recent Activities</h3>
+                    <div id="recentActivities" class="activities-list">
+                        <p class="empty-state">No recent activities</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Page -->
+            <div id="studentsPage" class="page">
+                <div class="page-header">
+                    <h2>Student Management</h2>
+                    <button class="btn btn-primary" id="addStudentBtn">+ Add Student</button>
+                </div>
+
+                <div class="blueprint-section">
+                    <div class="section-corner top-left"></div>
+                    <div class="section-corner top-right"></div>
+                    <div class="section-corner bottom-left"></div>
+                    <div class="section-corner bottom-right"></div>
+                    
+                    <div class="search-box">
+                        <input type="text" id="studentSearch" placeholder="Search students..." class="search-input">
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Enrollment No</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsList">
+                            <tr>
+                                <td colspan="5" class="empty-state">No students found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="attendancePage" class="page">
+                <div class="page-header">
+                    <h2>Attendance Management</h2>
+                    <button class="btn btn-primary" id="markAttendanceBtn">+ Mark Attendance</button>
+                </div>
+
+                <div class="blueprint-section">
+                    <div class="section-corner top-left"></div>
+                    <div class="section-corner top-right"></div>
+                    <div class="section-corner bottom-left"></div>
+                    <div class="section-corner bottom-right"></div>
+                    
+                    <div class="filter-group">
+                        <input type="date" id="attendanceDate" class="filter-input">
+                        <select id="classFilter" class="filter-input">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceList">
+                            <tr>
+                                <td colspan="5" class="empty-state">No attendance records</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Fees Page -->
+            <div id="feesPage" class="page">
+                <div class="page-header">
+                    <h2>Fee Management</h2>
+                    <button class="btn btn-primary" id="addFeeBtn">+ Add Fee</button>
+                </div>
+
+                <div class="blueprint-section">
+                    <div class="section-corner top-left"></div>
+                    <div class="section-corner top-right"></div>
+                    <div class="section-corner bottom-left"></div>
+                    <div class="section-corner bottom-right"></div>
+                    
+                    <div class="filter-group">
+                        <select id="feeStatusFilter" class="filter-input">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feesList">
+                            <tr>
+                                <td colspan="5" class="empty-state">No fee records</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Grades Page -->
+            <div id="gradesPage" class="page">
+                <div class="page-header">
+                    <h2>Grades & Performance</h2>
+                    <button class="btn btn-primary" id="addGradeBtn">+ Add Grade</button>
+                </div>
+
+                <div class="blueprint-section">
+                    <div class="section-corner top-left"></div>
+                    <div class="section-corner top-right"></div>
+                    <div class="section-corner bottom-left"></div>
+                    <div class="section-corner bottom-right"></div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Assignment</th>
+                                <th>Marks</th>
+                                <th>Feedback</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesList">
+                            <tr>
+                                <td colspan="5" class="empty-state">No grades recorded</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="page">
+                <div class="page-header">
+                    <h2>Reports & Analytics</h2>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="blueprint-report">
+                        <div class="report-corner top-left"></div>
+                        <div class="report-corner top-right"></div>
+                        <div class="report-corner bottom-left"></div>
+                        <div class="report-corner bottom-right"></div>
+                        
+                        <h3>Attendance Report</h3>
+                        <div class="report-content">
+                            <p>Generate attendance reports by date range</p>
+                            <button class="btn btn-secondary">Generate</button>
+                        </div>
+                    </div>
+
+                    <div class="blueprint-report">
+                        <div class="report-corner top-left"></div>
+                        <div class="report-corner top-right"></div>
+                        <div class="report-corner bottom-left"></div>
+                        <div class="report-corner bottom-right"></div>
+                        
+                        <h3>Financial Report</h3>
+                        <div class="report-content">
+                            <p>View fee collection and financial summary</p>
+                            <button class="btn btn-secondary">Generate</button>
+                        </div>
+                    </div>
+
+                    <div class="blueprint-report">
+                        <div class="report-corner top-left"></div>
+                        <div class="report-corner top-right"></div>
+                        <div class="report-corner bottom-left"></div>
+                        <div class="report-corner bottom-right"></div>
+                        
+                        <h3>Performance Report</h3>
+                        <div class="report-content">
+                            <p>Student performance and grade analysis</p>
+                            <button class="btn btn-secondary">Generate</button>
+                        </div>
+                    </div>
+
+                    <div class="blueprint-report">
+                        <div class="report-corner top-left"></div>
+                        <div class="report-corner top-right"></div>
+                        <div class="report-corner bottom-left"></div>
+                        <div class="report-corner bottom-right"></div>
+                        
+                        <h3>Compliance Report</h3>
+                        <div class="report-content">
+                            <p>CBSE and regulatory compliance reports</p>
+                            <button class="btn btn-secondary">Generate</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

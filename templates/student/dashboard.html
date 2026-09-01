@@ -1,0 +1,89 @@
+{% extends "student/base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% macro gauge(value, label, detail, color) %}
+{% set active = ((value * 31 / 100) | round(0, 'floor') | int) %}
+<svg class="h-52 w-52 max-w-full" viewBox="0 0 120 120" role="img" aria-label="{{ label }} attendance: {{ value }} percent">
+  {% for i in range(31) %}<line x1="60" y1="18" x2="60" y2="6" transform="rotate({{ -135 + i * 9 }} 60 60)" stroke="{{ color if i < active else '#e2e8f0' }}" stroke-width="5"/>{% endfor %}
+  <text x="60" y="58" text-anchor="middle" fill="#0f172a" font-family="Georgia,serif" font-size="19" font-weight="700">{{ value }}%</text>
+  <text x="60" y="70" text-anchor="middle" fill="#475569" font-size="6.5" font-weight="700">{{ label }}</text>
+  <text x="60" y="78" text-anchor="middle" fill="#94a3b8" font-size="5.5">{{ detail }}</text>
+</svg>
+{% endmacro %}
+{% block content %}
+<style>
+.student-editorial{color:#0f172a}.student-editorial .serif{font-family:Georgia,"Times New Roman",serif}.eyebrow{color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}.desk-link{transition:color .18s,padding-left .18s}.desk-link:hover{color:#4338ca;padding-left:6px}
+.student-dashboard-lower{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:2rem;align-items:start}.student-card-deck{position:relative;height:390px;perspective:1200px;overflow:visible}.student-split-card{position:absolute;top:18px;left:50%;width:min(290px,calc(100vw - 64px));height:330px;transform-origin:50% 110%;transition:transform .55s cubic-bezier(.2,.8,.2,1);cursor:pointer}.student-split-card:nth-child(1){transform:translateX(-50%) rotate(-6deg)}.student-split-card:nth-child(2){transform:translateX(-50%) rotate(-3deg)}.student-split-card:nth-child(3){transform:translateX(-50%) rotate(1deg)}.student-split-card:nth-child(4){transform:translateX(-50%) rotate(5deg)}.student-dashboard-lower.cards-expanded{grid-template-columns:minmax(0,1fr)}.student-dashboard-lower.cards-expanded .student-profile-stack{grid-column:1}.student-dashboard-lower.cards-expanded .dashboard-content{grid-column:1}.student-card-deck.is-spread{display:flex;height:360px;gap:16px;overflow-x:auto;padding:15px 3px 25px}.student-card-deck.is-spread .student-split-card{position:relative;top:auto;left:auto;flex:1 0 235px;width:auto;height:320px;transform:none}@media(max-width:1023px){.student-dashboard-lower{grid-template-columns:1fr}.student-card-deck{overflow-x:auto}}
+.student-card-deck.is-spread{display:block;height:390px;overflow:visible;padding:0}.student-card-deck.is-spread .student-split-card{position:absolute;top:18px;left:50%;width:min(290px,calc(100vw - 64px));height:330px}
+</style>
+<div class="student-editorial mx-auto max-w-7xl">
+  <header class="mb-8 flex flex-col justify-between gap-5 border-b border-slate-300 pb-7 sm:flex-row sm:items-end">
+    <div><p class="eyebrow">Student overview</p><h1 style="font-family:'Caveat',cursive" class="mt-1 text-5xl font-semibold tracking-tight sm:text-6xl">Hello, {{ student.full_name.split()[0] }}</h1><p class="mt-2 text-sm text-slate-500">Everything you need for the school day, collected in one place.</p></div>
+    <div class="sm:text-right"><p class="text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Academic session</p><p class="serif mt-1 text-xl">{{ student.academic_year.name }}</p></div>
+  </header>
+
+  <div id="student-dashboard-lower" class="student-dashboard-lower">
+  <section class="student-profile-stack">
+    <div class="flex items-end justify-between"><div><p class="eyebrow">Personal index</p><h2 class="serif mt-1 text-2xl">Your profile, at a glance</h2></div><p id="student-deck-hint" class="text-[10px] text-slate-400">Tap a card to spread</p></div>
+    <div class="mt-3">
+      <div id="student-card-deck" class="student-card-deck">
+        {% for title, kicker, value, detail, href, color in [
+          ('Student record','Identity',student.full_name,student.student_class.name ~ '-' ~ student.student_class.section ~ ' / Admission ' ~ student.admission_no,'/student/account','#172554'),
+          ('Class desk','Academic placement',student.student_class.name ~ '-' ~ student.student_class.section,student.academic_year.name,'/student/results','#14532d'),
+          ('Portfolio','Portfolio intelligence',portfolio_rating.score ~ '/100',portfolio_rating.label,'/student/portfolio','#3730a3'),
+          ('Attendance','Presence',attendance_pct ~ '%','This month','/student/attendance','#92400e')
+        ] %}
+        <button type="button" data-href="{{ href }}" class="student-split-card overflow-hidden rounded-[24px] p-6 text-left text-white shadow-2xl" style="background:{{ color }}">
+          <span class="flex h-full flex-col">
+            <span class="flex items-center justify-between border-b border-white/20 pb-4 text-[9px] font-bold uppercase tracking-[.22em] text-white/60"><span>{{ kicker }}</span><span>0{{ loop.index }}</span></span>
+            {% if loop.first %}<span class="mt-5 flex items-center gap-3">{% if student.photo_path %}<img src="/uploads/{{ student.photo_path | replace('uploads/','') }}" class="h-14 w-14 rounded-full object-cover ring-2 ring-white/70" alt="">{% endif %}<strong class="serif text-2xl font-medium">{{ value }}</strong></span>{% else %}<strong class="serif mt-7 text-5xl font-medium">{{ value }}</strong>{% endif %}
+            <span class="mt-2 text-sm text-white/75">{{ detail }}</span><span class="mt-auto border-t border-white/20 pt-4 text-xs font-bold">Open {{ title | lower }} &rarr;</span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <div class="dashboard-content min-w-0">
+    <section>
+      <div class="mb-4 flex items-end justify-between"><div><p class="eyebrow">Portfolio intelligence</p><h2 class="serif mt-1 text-3xl">Portfolio rating</h2></div><a href="/student/portfolio" class="text-xs font-bold text-indigo-700">View portfolio &rarr;</a></div>
+      <div class="border-y border-slate-300 bg-white p-6">
+        <div class="flex items-end justify-between gap-5">
+          <div><span class="serif text-7xl leading-none">{{ portfolio_rating.score }}</span><span class="serif text-2xl text-slate-400">/100</span><p class="mt-2 text-sm font-bold text-indigo-700">{{ portfolio_rating.label }}</p></div>
+          <div class="text-right text-[10px] leading-5 text-slate-400">{{ portfolio_rating.result_count }} results<br>{{ portfolio_rating.achievement_count }} achievements</div>
+        </div>
+        <div class="mt-6 h-2 overflow-hidden bg-slate-100"><div class="h-full bg-indigo-700" style="width: {{ portfolio_rating.score }}%"></div></div>
+        <div class="mt-7 space-y-5">
+          {% for label, value, maximum in [('Academic performance',portfolio_rating.academic,50),('Achievement strength',portfolio_rating.achievements,30),('Evidence and breadth',portfolio_rating.evidence,20)] %}
+          <div>
+            <div class="mb-2 flex justify-between text-xs"><span>{{ label }}</span><strong>{{ value }} / {{ maximum }}</strong></div>
+            <div class="h-px bg-slate-200"><div class="h-px bg-slate-900" style="width: {{ (value * 100 / maximum) | round }}%"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="mt-7 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500">Improve this score by adding verified achievements and maintaining results across more subjects.</p>
+      </div>
+    </section>
+  </div>
+  </div>
+
+    <section class="mt-10">
+      <div class="mb-4 flex items-end justify-between"><div><p class="eyebrow">Presence</p><h2 class="serif mt-1 text-3xl">Attendance summary</h2></div><a href="/student/attendance" class="text-xs font-bold text-indigo-700">Full record &rarr;</a></div>
+      <div class="border-y border-slate-300 bg-white">
+        <div class="grid grid-cols-1 place-items-center divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          {{ gauge(attendance_pct,'THIS MONTH',month ~ '/' ~ year,'#4338ca') }}
+          {{ gauge(attendance_year_pct,'ACADEMIC YEAR',student.academic_year.name,'#b45309') }}
+        </div>
+        <div class="border-t border-slate-200 px-5 py-3 text-center text-[10px] text-slate-400">Present days as a percentage of recorded attendance</div>
+      </div>
+    </section>
+
+  <section class="mt-10 border-t border-slate-300 pt-6">
+    <p class="eyebrow">More from EduPulse</p>
+    <div class="mt-4 flex flex-wrap gap-x-7 gap-y-3 text-sm">
+      {% for href,label in [('/student/circulars','Circulars'),('/student/inmail','InMail'),('/student/messages','Messages'),('/student/meetings','Meetings'),('/student/ideas','Ideas'),('/student/competitions','Competitions'),('/student/peer-hub','Vidyasetu')] %}<a href="{{ href }}" class="border-b border-slate-300 pb-1 hover:border-indigo-600 hover:text-indigo-700">{{ label }}</a>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script>(()=>{const deck=document.getElementById('student-card-deck'),lower=document.getElementById('student-dashboard-lower'),hint=document.getElementById('student-deck-hint');if(!deck)return;const cards=[...deck.children];const layout=()=>{const open=deck.classList.contains('is-spread'),available=Math.max(0,deck.clientWidth-290),spread=open?Math.min(190,available/3):5;cards.forEach((card,index)=>{const center=(cards.length-1)/2,distance=cards.length-1-index,x=(index-center)*spread,rotation=open?(index-center)*3:(index-center)*2.2,y=open?Math.abs(index-center)*10:distance*-5;card.style.zIndex=index+1;card.style.transform=`translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rotation}deg) scale(${open?1:1-distance*.018})`;card.setAttribute('aria-expanded',String(open))});hint.textContent=open?'Choose a card to open':'Tap a card to spread'};cards.forEach(card=>card.addEventListener('click',()=>{if(deck.classList.contains('is-spread')){location.href=card.dataset.href;return}deck.classList.add('is-spread');lower.classList.add('cards-expanded');layout()}));addEventListener('resize',layout);layout()})();</script>{% endblock %}

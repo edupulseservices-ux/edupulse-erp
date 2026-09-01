@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "_pwa.html" %}
+    <title>Signup - EduPulse ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center">
+    <div class="bg-white shadow-sm rounded-lg p-8 w-full max-w-md">
+      <h1 class="text-xl font-semibold mb-6">Create Student Account</h1>
+      <form method="post" enctype="multipart/form-data" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Full Name</label>
+          <input name="full_name" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Email</label>
+          <input name="email" type="email" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <input type="hidden" name="desired_class_id" id="desired_class_id">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-sm font-medium mb-1">Gender</label>
+            <input name="gender" class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Date of Birth</label>
+            <input name="dob" type="date" class="w-full border rounded px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Guardian Name</label>
+          <input name="guardian_name" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Guardian Phone</label>
+          <input name="guardian_phone" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Address</label>
+          <textarea name="address" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Photo (optional)</label>
+          <input name="photo" type="file" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Password</label>
+          <input name="password" type="password" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <button class="w-full bg-slate-900 text-white py-2 rounded" type="submit">Create Account</button>
+      </form>
+      <div class="mt-4 text-sm">
+        Already have an account? <a class="text-slate-900 font-semibold" href="/login">Login</a>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mt-4 space-y-2">
+            {% for category, message in messages %}
+              <div class="text-sm {% if category == 'error' %}text-red-700{% else %}text-emerald-700{% endif %}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+    <script>
+      const classIdEl = document.getElementById("desired_class_id");
+      classIdEl.value = "";
+    </script>
+  </body>
+</html>

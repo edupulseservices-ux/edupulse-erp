@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Academic Years</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Academic Year</h2>
+      <input name="name" class="w-full border rounded px-3 py-2" placeholder="2025-2026" required>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="start_date" type="date" class="w-full border rounded px-3 py-2" required>
+        <input name="end_date" type="date" class="w-full border rounded px-3 py-2" required>
+      </div>
+      <label class="flex items-center gap-2 text-sm">
+        <input name="is_current" type="checkbox">
+        Set as current
+      </label>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Years</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Current</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for year in years %}
+            <tr class="border-b">
+              <td class="py-2">{{ year.name }}</td>
+              <td>{{ year.start_date }}</td>
+              <td>{{ year.end_date }}</td>
+              <td>{{ "Yes" if year.is_current else "No" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

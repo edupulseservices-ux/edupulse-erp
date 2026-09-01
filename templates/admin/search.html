@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Global Search</h1>
+  <form method="get" action="/admin/search" class="flex gap-2 mb-4">
+    <input name="q" value="{{ q }}" class="border rounded px-3 py-2 w-full" placeholder="Search students or teachers...">
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Search</button>
+  </form>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Students</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Admission</th>
+            <th>Class</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr class="border-b">
+              <td class="py-2">{{ s.full_name }}</td>
+              <td>{{ s.admission_no }}</td>
+              <td>{{ s.student_class.name }}-{{ s.student_class.section }}</td>
+            </tr>
+          {% endfor %}
+          {% if students|length == 0 %}
+            <tr><td class="py-2 text-slate-500" colspan="3">No student matches.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Teachers</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Code</th>
+            <th>Wing</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+            <tr class="border-b">
+              <td class="py-2">{{ t.full_name }}</td>
+              <td>{{ t.employee_code }}</td>
+              <td>{{ t.wing.name }}</td>
+            </tr>
+          {% endfor %}
+          {% if teachers|length == 0 %}
+            <tr><td class="py-2 text-slate-500" colspan="3">No teacher matches.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

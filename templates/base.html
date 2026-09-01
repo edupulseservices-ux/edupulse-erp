@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "_pwa.html" %}
+    <title>EduPulse ERP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body { font-family: "Manrope", sans-serif; background: #f8fafc; }
+      .admin-nav a { transition: all .18s ease; }
+      .editorial-sidebar { background: #f8fafc; color: #0f172a; border-right: 1px solid #d7dce3; }
+      .editorial-sidebar .admin-nav { counter-reset: nav-index; }
+      .editorial-sidebar .admin-nav a {
+        counter-increment: nav-index;
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: baseline;
+        gap: 6px;
+        padding: 9px 4px;
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        background: transparent;
+      }
+      .editorial-sidebar .admin-nav a::before {
+        content: counter(nav-index, decimal-leading-zero);
+        color: #64748b;
+        font-family: Georgia, serif;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .editorial-sidebar .admin-nav a:hover { background: transparent; color: #172554; padding-left: 8px; }
+      .editorial-sidebar .admin-nav a[aria-current="page"] { color: #172554; font-family: Georgia, serif; font-style: italic; font-weight: 700; }
+      .editorial-sidebar .admin-nav a[aria-current="page"]::before { color: #3730a3; }
+      .editorial-sidebar .admin-nav a[aria-current="page"]::after { content: ""; justify-self: end; color: #3730a3; }
+      .attendance-heatmap { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 4px; width: max-content; min-width: 100%; }
+      .attendance-cell { display: block; width: 12px; height: 12px; border-radius: 3px; }
+      .attendance-level-0 { background: #f1f5f9; }
+      .attendance-level-1 { background: #c7d2fe; }
+      .attendance-level-2 { background: #818cf8; }
+      .attendance-level-3 { background: #4f46e5; }
+      .attendance-level-4 { background: #312e81; }
+      .attendance-holiday { background: #dc2626; }
+    </style>
+  </head>
+  <body class="min-h-screen text-slate-900 antialiased">
+    <div id="nav-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm md:hidden"></div>
+    <div class="min-h-screen flex">
+      <aside id="admin-nav" class="editorial-sidebar fixed inset-y-0 left-0 z-50 w-72 -translate-x-full p-5 flex flex-col shadow-2xl transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0">
+        <a href="{{ '/principal' if current_user.role == 'principal' else '/admin/' }}" class="mb-6 flex items-center gap-3 border-b border-slate-900 pb-5">
+          <img src="{{ url_for('static', filename='logo.png') }}" class="h-12 w-12 rounded-full bg-white object-cover ring-1 ring-black/15" alt="">
+          <span><span class="block font-serif text-xl font-bold tracking-tight text-slate-950">EduPulse</span><span class="block text-[9px] font-bold uppercase tracking-[.24em] text-indigo-700">{{ 'Principal office' if current_user.role == 'principal' else 'Administration' }}</span></span>
+        </a>
+        <div class="mb-2 flex items-center justify-between text-[9px] font-bold uppercase tracking-[.22em] text-slate-400"><span>Contents</span><span>{{ 'Executive index' if current_user.role == 'principal' else 'Admin index' }}</span></div>
+        <nav class="admin-nav space-y-1 overflow-y-auto pr-1 text-sm">
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="{{ '/principal' if current_user.role == 'principal' else '/admin/' }}">Dashboard</a>
+          {% if current_user.role == 'principal' %}<a href="/principal/approvals">Approvals</a><a href="/principal/analytics">Institution Analytics</a><a href="/principal/announcements">Announcements</a>{% else %}<a href="/admin/staff">Staff Accounts</a>{% endif %}
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/search">Search</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/audit">Audit Log</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/attendance-report">Attendance Report</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/non-academic-warning-signs">Non-Academic Warning Signs</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/sss-analytics">SSS Analytics</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/library/books">Library Books</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/library/issues">Library Issue/Return</a>
+          {% if current_user.role != 'principal' %}<a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/inmail">InMail</a>{% endif %}
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/ideas">Ideas</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/peer-reports">Peer Reports</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/vidyasetu-challenges">Vidyasetu Challenges</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/competitions">Competitions</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/circulars">Circulars</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/leave-approvals">Teacher Leave Approvals</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/wings">Wings</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/academic-years">Academic Years</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/classes">Classes</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/subjects">Subjects</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/teachers">Teachers</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/students">Students</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/student-approvals">Student Approvals</a>
+          <a class="block px-3 py-2 rounded hover:bg-slate-800" href="/admin/student-promotion">Student Promotion</a>
+        </nav>
+        <div class="mt-auto border-t border-slate-900 pt-4">
+          <div class="mb-3 font-serif text-xs italic text-slate-500">Signed in as {{ 'Principal' if current_user.role == 'principal' else 'Administrator' }}</div>
+          <a class="block border border-slate-900 px-3 py-2 text-center text-xs font-bold uppercase tracking-[.18em] text-slate-900 hover:bg-slate-900 hover:text-white" href="/logout">Sign out</a>
+        </div>
+      </aside>
+      <main class="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+        <div class="mb-5 flex items-center justify-between md:hidden">
+          <button id="nav-open" class="grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white text-xl shadow-sm" aria-label="Open admin navigation">0</button>
+          <span class="text-sm font-extrabold">Admin workspace</span>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div id="flash-toast-wrap" class="fixed top-4 right-4 z-50 space-y-2 w-full max-w-sm">
+              {% for category, message in messages %}
+                <div class="px-4 py-2 rounded shadow border text-sm {% if category == 'error' %}bg-red-100 border-red-200 text-red-800{% else %}bg-emerald-100 border-emerald-200 text-emerald-800{% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    {% block scripts %}{% endblock %}
+    <script>
+      (function () {
+        const wrap = document.getElementById("flash-toast-wrap");
+        if (!wrap) return;
+        setTimeout(() => { wrap.style.display = "none"; }, 4500);
+      })();
+      const adminNav = document.getElementById("admin-nav");
+      const navOverlay = document.getElementById("nav-overlay");
+      document.getElementById("nav-open")?.addEventListener("click", () => {
+        adminNav.classList.remove("-translate-x-full");
+        navOverlay.classList.remove("hidden");
+      });
+      navOverlay?.addEventListener("click", () => {
+        adminNav.classList.add("-translate-x-full");
+        navOverlay.classList.add("hidden");
+      });
+      document.querySelectorAll(".admin-nav a").forEach((link) => {
+        const linkPath = new URL(link.href).pathname.replace(/\/$/, "");
+        const currentPath = window.location.pathname.replace(/\/$/, "");
+        if (linkPath === currentPath) link.setAttribute("aria-current", "page");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+{% extends "teacher/base.html" %}
+{% block title %}Competitions | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Competitions</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Competition</h2>
+      <input name="title" class="w-full border rounded px-3 py-2" placeholder="Title" required>
+      <input name="category" class="w-full border rounded px-3 py-2" placeholder="Category (Tech/Sports/Arts)" required>
+      <textarea name="description" class="w-full border rounded px-3 py-2" rows="4" placeholder="Description" required></textarea>
+      <textarea name="rules" class="w-full border rounded px-3 py-2" rows="3" placeholder="Rules (optional)"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="eligibility_min" type="number" class="w-full border rounded px-3 py-2" placeholder="Min Class (e.g., 6)">
+        <input name="eligibility_max" type="number" class="w-full border rounded px-3 py-2" placeholder="Max Class (e.g., 9)">
+      </div>
+      <select name="submission_type" class="w-full border rounded px-3 py-2" required>
+        <option value="">Submission Type</option>
+        <option value="file">File</option>
+        <option value="text">Text</option>
+        <option value="link">Link</option>
+        <option value="none">None</option>
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Start Date (Submissions Open)</label>
+          <input name="start_date" type="date" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">End Date (Submissions Close)</label>
+          <input name="end_date" type="date" class="w-full border rounded px-3 py-2" required>
+        </div>
+      </div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Competitions</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Title</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in items %}
+            <tr class="border-b">
+              <td class="py-2">{{ c.title }}</td>
+              <td>{{ c.status }}</td>
+              <td>
+                <a class="text-blue-600" href="/teacher/competitions/{{ c.id }}/submissions">Submissions</a>
+              </td>
+            </tr>
+          {% endfor %}
+          {% if items|length == 0 %}
+            <tr><td class="py-2 text-slate-500" colspan="3">No competitions yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

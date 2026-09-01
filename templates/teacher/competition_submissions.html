@@ -1,0 +1,84 @@
+{% extends "teacher/base.html" %}
+{% block title %}Competition Submissions | Teacher{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ comp.title }}</h1>
+      <div class="text-sm text-slate-500">Status: {{ comp.status }}</div>
+    </div>
+    <a class="text-blue-600" href="/teacher/competitions">Back</a>
+  </div>
+
+  <div class="bg-white p-4 rounded border mb-6">
+    <h2 class="font-semibold mb-2">Submissions</h2>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Text</th>
+          <th>File</th>
+          <th>Link</th>
+          <th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in submissions %}
+          <tr class="border-b">
+            <td class="py-2">{{ s.student.full_name }}</td>
+            <td>{{ s.text_entry or "-" }}</td>
+            <td>{% if s.file_path %}<a class="text-blue-600" href="/{{ s.file_path }}" target="_blank">View</a>{% else %}-{% endif %}</td>
+            <td>{% if s.link %}<a class="text-blue-600" href="{{ s.link }}" target="_blank">Open</a>{% else %}-{% endif %}</td>
+            <td>{{ s.submitted_at }}</td>
+          </tr>
+        {% endfor %}
+        {% if submissions|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="5">No submissions yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bg-white p-4 rounded border">
+    <h2 class="font-semibold mb-2">Results</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
+      <select name="student_id" class="border rounded px-3 py-2">
+        <option value="">Student</option>
+        {% for s in submissions %}
+          <option value="{{ s.student_id }}">{{ s.student.full_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="position" class="border rounded px-3 py-2" placeholder="Position (1st/2nd/3rd)">
+      <input name="remarks" class="border rounded px-3 py-2" placeholder="Remarks">
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Save Result</button>
+    </form>
+    <div class="mb-4">
+      <form method="post">
+        <button class="bg-emerald-600 text-white px-3 py-1 rounded" type="submit" name="action" value="announce">Announce Results</button>
+        {% if comp.announcer %}
+          <span class="text-xs text-slate-500 ml-2">Announced by {{ comp.announcer.full_name }}</span>
+        {% endif %}
+      </form>
+    </div>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Position</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+          <tr class="border-b">
+            <td class="py-2">{{ r.student.full_name }}</td>
+            <td>{{ r.position }}</td>
+            <td>{{ r.remarks or "-" }}</td>
+          </tr>
+        {% endfor %}
+        {% if results|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="3">No results yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

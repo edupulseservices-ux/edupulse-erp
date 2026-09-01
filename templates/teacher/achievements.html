@@ -1,0 +1,173 @@
+{% extends "teacher/base.html" %}
+{% block title %}Achievements | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Achievement Panel</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Add Achievement</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="ach_class_name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="ach_class_section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+        </select>
+      </div>
+      <input type="hidden" name="class_id" id="ach_class_id">
+      <select name="student_id" id="ach_student_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Student</option>
+      </select>
+      <input name="title" class="w-full border rounded px-3 py-2" placeholder="Title" required>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="category" class="w-full border rounded px-3 py-2" placeholder="Category (Academic/Sports)" required>
+        <input name="level" class="w-full border rounded px-3 py-2" placeholder="Level (School/State)" required>
+      </div>
+      <input name="event_name" class="w-full border rounded px-3 py-2" placeholder="Event name">
+      <input name="organizer" class="w-full border rounded px-3 py-2" placeholder="Organizer">
+      <div class="grid grid-cols-2 gap-2">
+        <input name="event_date" type="date" class="w-full border rounded px-3 py-2" required>
+        <input name="position" class="w-full border rounded px-3 py-2" placeholder="Position/Rank">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="score" class="w-full border rounded px-3 py-2" placeholder="Score/Grade">
+        <input name="proof" type="file" class="w-full border rounded px-3 py-2">
+      </div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Save</button>
+    </form>
+
+    <div class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Filters & Search</h2>
+      <form method="get" class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2 col-span-2">
+          <select id="ach_filter_class_name" class="border rounded px-3 py-2">
+            <option value="">Class</option>
+            {% for name in classes|map(attribute='name')|unique|list %}
+              <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+          <select id="ach_filter_class_section" class="border rounded px-3 py-2">
+            <option value="">Section</option>
+          </select>
+          <input type="hidden" name="class_id" id="ach_filter_class_id" value="{{ q_class or '' }}">
+        </div>
+        <select name="student_id" class="border rounded px-3 py-2">
+          <option value="">Student</option>
+          {% for s in students %}
+            <option value="{{ s.id }}" {% if q_student == s.id %}selected{% endif %}>{{ s.full_name }}</option>
+          {% endfor %}
+        </select>
+        <input name="category" class="border rounded px-3 py-2" placeholder="Category" value="{{ q_category }}">
+        <input name="level" class="border rounded px-3 py-2" placeholder="Level" value="{{ q_level }}">
+        <input name="from" type="date" class="border rounded px-3 py-2" value="{{ q_from }}">
+        <input name="to" type="date" class="border rounded px-3 py-2" value="{{ q_to }}">
+        <button class="bg-slate-900 text-white px-4 py-2 rounded col-span-2" type="submit">Apply Filters</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded border mt-6">
+    <h2 class="font-semibold mb-2">Achievement Records</h2>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Class</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Level</th>
+          <th>Date</th>
+          <th>Proof</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.student.full_name }}</td>
+            <td>{{ row.achievement_class.name }}-{{ row.achievement_class.section }}</td>
+            <td>{{ row.title }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.level }}</td>
+            <td>{{ row.event_date }}</td>
+            <td>
+              {% if row.proof_path %}
+                <a class="text-blue-600" href="/uploads/{{ row.proof_path | replace('uploads/', '') }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+  const achClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const classNameEl = document.getElementById("ach_class_name");
+  const classSectionEl = document.getElementById("ach_class_section");
+  const classIdEl = document.getElementById("ach_class_id");
+  const studentSelect = document.getElementById("ach_student_id");
+
+  const filterNameEl = document.getElementById("ach_filter_class_name");
+  const filterSectionEl = document.getElementById("ach_filter_class_section");
+  const filterIdEl = document.getElementById("ach_filter_class_id");
+  const selectedFilterId = {{ q_class or "null" }};
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections(sectionEl) {
+    sectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  async function updateClassId() {
+    const name = classNameEl.value;
+    const section = classSectionEl.value;
+    const match = achClassData.find(c => c.name === name && c.section === section);
+    const classId = match ? match.id : "";
+    classIdEl.value = classId;
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    if (!classId) return;
+    studentSelect.innerHTML = "<option value=''>Loading...</option>";
+    const res = await fetch(`/teacher/students?class_id=${classId}`);
+    const data = await res.json();
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    data.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      studentSelect.appendChild(opt);
+    });
+  }
+  function updateFilterId() {
+    const name = filterNameEl.value;
+    const section = filterSectionEl.value;
+    const match = achClassData.find(c => c.name === name && c.section === section);
+    filterIdEl.value = match ? match.id : "";
+  }
+  classNameEl.addEventListener("change", () => { fillSections(classSectionEl); updateClassId(); });
+  classSectionEl.addEventListener("change", updateClassId);
+
+  filterNameEl.addEventListener("change", () => { fillSections(filterSectionEl); updateFilterId(); });
+  filterSectionEl.addEventListener("change", updateFilterId);
+
+  fillSections(classSectionEl);
+  fillSections(filterSectionEl);
+  if (selectedFilterId) {
+    const sel = achClassData.find(c => c.id === selectedFilterId);
+    if (sel) {
+      filterNameEl.value = sel.name;
+      fillSections(filterSectionEl);
+      filterSectionEl.value = sel.section;
+      updateFilterId();
+    }
+  }
+</script>
+{% endblock %}

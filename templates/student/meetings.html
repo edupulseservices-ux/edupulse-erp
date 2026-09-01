@@ -1,0 +1,46 @@
+{% extends "student/base.html" %}
+{% block title %}Meetings | Student{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Schedule Meeting</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Request Meeting</h2>
+      <select name="teacher_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Teacher</option>
+        {% for t in teachers %}
+          <option value="{{ t.id }}">{{ t.full_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="requested_date" type="date" class="w-full border rounded px-3 py-2" required>
+      <textarea name="reason" class="w-full border rounded px-3 py-2" rows="4" placeholder="Reason (optional)"></textarea>
+      <div class="text-xs text-slate-500">Saturday and Sunday are not allowed.</div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Submit Request</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">My Requests</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Teacher</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in items %}
+            <tr class="border-b">
+              <td class="py-2">{{ m.teacher.full_name if m.teacher else "-" }}</td>
+              <td>{{ m.requested_date }}</td>
+              <td>{{ m.status }}</td>
+              <td>{{ m.approved_time or "-" }}</td>
+            </tr>
+          {% endfor %}
+          {% if items|length == 0 %}
+            <tr><td class="py-2 text-slate-500" colspan="4">No meeting requests yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "student/base.html" %}
+{% block title %}Ideas | Student{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Idea Submission</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Submit Idea</h2>
+      <input name="title" class="w-full border rounded px-3 py-2" placeholder="Idea title" required>
+      <input name="category" class="w-full border rounded px-3 py-2" placeholder="Category (Tech, Event, Club...)" required>
+      <textarea name="description" class="w-full border rounded px-3 py-2" rows="6" placeholder="Describe your idea..." required></textarea>
+      <input name="attachment" type="file" class="w-full border rounded px-3 py-2">
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Submit</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">My Ideas</h2>
+      <div class="space-y-3">
+        {% for idea in items %}
+          <div class="border rounded p-3">
+            <div class="font-semibold">{{ idea.title }}</div>
+            <div class="text-xs text-slate-500">Category: {{ idea.category }} · {{ idea.created_at }}</div>
+            <div class="text-sm mt-2">{{ idea.description }}</div>
+            {% if idea.attachment_path %}
+              <div class="mt-2"><a class="text-blue-600" href="/{{ idea.attachment_path }}" target="_blank">View Attachment</a></div>
+            {% endif %}
+            <div class="text-sm mt-2">Status: {{ idea.status }}</div>
+            {% if idea.review_notes %}
+              <div class="text-xs text-slate-500">Review: {{ idea.review_notes }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <div class="text-sm text-slate-500">No ideas submitted yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

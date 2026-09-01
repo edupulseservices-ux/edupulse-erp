@@ -1,0 +1,57 @@
+{% extends "teacher/base.html" %}
+{% block title %}Homework Submissions | Teacher{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-2xl font-semibold">Homework Submissions</h1>
+      <div class="text-sm text-slate-500">
+        {{ homework.title }} · {{ homework.homework_class.name }}-{{ homework.homework_class.section }}
+      </div>
+    </div>
+    <a href="/teacher/homework" class="text-blue-600">Back to Homework</a>
+  </div>
+
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Submitted</th>
+          <th>Late</th>
+          <th>Text</th>
+          <th>File</th>
+          <th>Grade</th>
+          <th>Remarks</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in submissions %}
+          <tr class="border-b align-top">
+            <td class="py-2">{{ s.student.full_name }}</td>
+            <td>{{ s.submitted_at }}</td>
+            <td>{% if s.is_late %}Yes{% else %}No{% endif %}</td>
+            <td class="max-w-[260px]">{{ s.text_answer or "-" }}</td>
+            <td>
+              {% if s.file_path %}
+                <a class="text-blue-600" href="/{{ s.file_path }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>{{ s.grade or "-" }}</td>
+            <td>{{ s.remarks or "-" }}</td>
+            <td>
+              <form method="post" class="space-y-2">
+                <input type="hidden" name="submission_id" value="{{ s.id }}">
+                <input name="grade" class="border rounded px-2 py-1 w-28" placeholder="Grade" value="{{ s.grade or '' }}">
+                <input name="remarks" class="border rounded px-2 py-1 w-40" placeholder="Remarks" value="{{ s.remarks or '' }}">
+                <button class="bg-slate-900 text-white px-3 py-1 rounded" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

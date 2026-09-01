@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Achievement Certificate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      body { margin: 24px; background: #f4f0e8; color: #0f172a; }
+      .certificate {
+        background: #ffffff;
+        border: 1.5px solid #0b3b2e;
+        padding: 28px 32px;
+        position: relative;
+        box-shadow: 0 18px 50px rgba(11, 59, 46, 0.12);
+      }
+      .certificate::before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border: 1px solid #cbd5e1;
+        pointer-events: none;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .logo { height: 84px; }
+      .brand {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: #0b3b2e;
+        text-align: right;
+      }
+      .title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 34px;
+        font-weight: 700;
+        text-align: center;
+        margin: 16px 0 6px;
+        letter-spacing: 0.04em;
+      }
+      .subtitle {
+        font-family: "Manrope", sans-serif;
+        font-size: 13px;
+        text-align: center;
+        color: #475569;
+        margin-bottom: 18px;
+      }
+      .message {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 18px;
+        text-align: center;
+        line-height: 1.6;
+        margin: 10px 0 22px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "Manrope", sans-serif;
+        font-size: 13px;
+      }
+      th, td {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        color: #0b3b2e;
+        width: 28%;
+      }
+      .footer {
+        margin-top: 24px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        font-family: "Manrope", sans-serif;
+        font-size: 12px;
+        color: #475569;
+      }
+      .sign {
+        text-align: center;
+        min-width: 200px;
+      }
+      .sign img {
+        height: 60px;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="certificate">
+      <div class="header">
+        <img class="logo" src="/static/dps_logo.png" alt="EduPulse Logo">
+        <div class="brand">Delhi Public School<br>EduPulse Recognition Program</div>
+      </div>
+      <div class="title">Certificate of Achievement</div>
+      <div class="subtitle">Presented with pride to recognize outstanding performance</div>
+      <div class="message">
+        Congratulations on your outstanding achievement!<br>
+        Your hard work and dedication have brought you this success. Keep striving for excellence and reaching new heights.<br>
+        DPS is proud of you and supports you in all your future endeavors.
+      </div>
+      <table>
+        <tr><th>Student</th><td>{{ student.full_name }}</td></tr>
+        <tr><th>Class</th><td>{{ student.student_class.name }}-{{ student.student_class.section }}</td></tr>
+        <tr><th>Title</th><td>{{ achievement.title }}</td></tr>
+        <tr><th>Category</th><td>{{ achievement.category }}</td></tr>
+        <tr><th>Level</th><td>{{ achievement.level }}</td></tr>
+        <tr><th>Event</th><td>{{ achievement.event_name or "-" }}</td></tr>
+        <tr><th>Organizer</th><td>{{ achievement.organizer or "-" }}</td></tr>
+        <tr><th>Date</th><td>{{ achievement.event_date }}</td></tr>
+        <tr><th>Position/Rank</th><td>{{ achievement.position or "-" }}</td></tr>
+        <tr><th>Score/Grade</th><td>{{ achievement.score or "-" }}</td></tr>
+      </table>
+      <div class="footer">
+        <div class="sign">
+          <img src="/static/Screenshot (1000).png" alt="Principal Signature">
+          <div>Principal</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

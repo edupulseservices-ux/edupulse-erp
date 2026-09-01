@@ -1,0 +1,40 @@
+{% extends "teacher/base.html" %}
+{% block title %}Leave Approvals | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Student Leave Approvals</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Dates</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Approved By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.requester.full_name }}</td>
+            <td>{{ row.start_date }} → {{ row.end_date }}</td>
+            <td>{{ row.reason or "-" }}</td>
+            <td>{{ row.status }}</td>
+            <td>{{ row.reviewer.full_name if row.reviewer else "-" }}</td>
+            <td>
+              <form method="post" class="flex gap-2">
+                <input type="hidden" name="leave_id" value="{{ row.id }}">
+                <button class="bg-emerald-600 text-white px-3 py-1 rounded" name="action" value="approve" type="submit">Approve</button>
+                <button class="bg-red-600 text-white px-3 py-1 rounded" name="action" value="reject" type="submit">Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="6">No student leave requests.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

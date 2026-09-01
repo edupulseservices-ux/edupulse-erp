@@ -1,0 +1,43 @@
+{% extends "teacher/base.html" %}
+{% block title %}Message Thread | Teacher{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ msg.subject }}</h1>
+      <div class="text-sm text-slate-500">
+        {% if msg.target_type == "class" %}
+          Class {{ msg.target_class.name }}-{{ msg.target_class.section }}
+        {% else %}
+          Student {{ msg.target_student.full_name }}
+        {% endif %}
+      </div>
+    </div>
+    <a class="text-blue-600" href="/teacher/messages">Back to Messages</a>
+  </div>
+
+  <div class="bg-white p-4 rounded border mb-4">
+    <div class="text-xs text-slate-500">Sent {{ msg.created_at }}</div>
+    <p class="mt-2 whitespace-pre-line">{{ msg.body }}</p>
+  </div>
+
+  <div class="bg-white p-4 rounded border mb-4">
+    <h2 class="font-semibold mb-2">Replies</h2>
+    <div class="space-y-3">
+      {% for r in replies %}
+        <div class="border rounded p-3">
+          <div class="text-xs text-slate-500">{{ r.sender_role | capitalize }} · {{ r.created_at }}</div>
+          <p class="text-sm mt-2 whitespace-pre-line">{{ r.body }}</p>
+        </div>
+      {% endfor %}
+      {% if replies|length == 0 %}
+        <div class="text-sm text-slate-500">No replies yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="post" class="bg-white p-4 rounded border space-y-3">
+    <h2 class="font-semibold">Add Reply</h2>
+    <textarea name="body" class="w-full border rounded px-3 py-2" rows="4" placeholder="Write a reply..." required></textarea>
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Send Reply</button>
+  </form>
+{% endblock %}

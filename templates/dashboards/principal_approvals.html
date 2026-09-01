@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% block content %}
+<html lang="en">
+  <div class="hidden"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Principal Approvals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  </head></div><div>
+    <main class="max-w-7xl mx-auto p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Principal Approvals</h1>
+        <a href="/principal" class="text-blue-700 text-sm">Back to Dashboard</a>
+      </div>
+
+      <section class="bg-white border rounded p-4">
+        <h2 class="font-semibold mb-3">Idea Submission Queue</h2>
+        <div class="space-y-3">
+          {% for idea in pending_ideas %}
+            <form method="post" class="border rounded p-3 space-y-2">
+              <input type="hidden" name="type" value="idea">
+              <input type="hidden" name="idea_id" value="{{ idea.id }}">
+              <div class="text-sm font-semibold">{{ idea.title }}</div>
+              <div class="text-xs text-slate-500">{{ idea.student.full_name if idea.student else "-" }} • {{ idea.category }}</div>
+              <div class="text-sm text-slate-700 whitespace-pre-line">{{ idea.description }}</div>
+              <textarea name="review_notes" class="w-full border rounded px-3 py-2 text-sm" rows="2" placeholder="Review notes (optional)"></textarea>
+              <div class="flex gap-2">
+                <button name="action" value="approve" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm">Approve</button>
+                <button name="action" value="needs_changes" class="px-3 py-1.5 rounded bg-amber-500 text-white text-sm">Needs Changes</button>
+                <button name="action" value="reject" class="px-3 py-1.5 rounded bg-red-600 text-white text-sm">Reject</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="text-sm text-slate-500">No pending ideas.</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="bg-white border rounded p-4">
+        <h2 class="font-semibold mb-3">Teacher Leave Queue</h2>
+        <div class="space-y-3">
+          {% for leave in teacher_leaves %}
+            <form method="post" class="border rounded p-3 flex items-center justify-between gap-3">
+              <input type="hidden" name="type" value="teacher_leave">
+              <input type="hidden" name="leave_id" value="{{ leave.id }}">
+              <div>
+                <div class="text-sm font-semibold">{{ leave.requester.full_name if leave.requester else "-" }}</div>
+                <div class="text-xs text-slate-500">{{ leave.leave_type }} • {{ leave.start_date }} to {{ leave.end_date }}</div>
+                <div class="text-sm text-slate-700">{{ leave.reason or "-" }}</div>
+              </div>
+              <div class="flex gap-2">
+                <button name="action" value="approve" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm">Approve</button>
+                <button name="action" value="reject" class="px-3 py-1.5 rounded bg-red-600 text-white text-sm">Reject</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="text-sm text-slate-500">No pending teacher leave requests.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </main></div>{% endblock %}

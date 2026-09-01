@@ -1,0 +1,45 @@
+{% extends "librarian/base.html" %}
+{% block title %}Dashboard | Librarian{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Library Dashboard</h1>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white p-4 rounded border">
+      <div class="text-xs text-slate-500">Total Books</div>
+      <div class="text-2xl font-semibold">{{ total_books }}</div>
+    </div>
+    <div class="bg-white p-4 rounded border">
+      <div class="text-xs text-slate-500">Active Issues</div>
+      <div class="text-2xl font-semibold">{{ active_issues }}</div>
+    </div>
+    <div class="bg-white p-4 rounded border">
+      <div class="text-xs text-slate-500">Overdue</div>
+      <div class="text-2xl font-semibold text-red-600">{{ overdue }}</div>
+    </div>
+  </div>
+  <div class="bg-white p-4 rounded border">
+    <h2 class="font-semibold mb-2">Recent Transactions</h2>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2 pr-4">Book</th>
+          <th class="py-2 pr-4">Borrower</th>
+          <th class="py-2 pr-4">Due</th>
+          <th class="py-2 pr-4">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in recent %}
+          <tr class="border-b">
+            <td class="py-2 pr-4">{{ i.book.title if i.book else "-" }}</td>
+            <td class="py-2 pr-4">{% if i.student %}{{ i.student.full_name }}{% elif i.teacher %}{{ i.teacher.full_name }}{% else %}-{% endif %}</td>
+            <td class="py-2 pr-4">{{ i.due_on }}</td>
+            <td class="py-2 pr-4">{{ i.status }}</td>
+          </tr>
+        {% else %}
+          <tr><td class="py-3 text-slate-500" colspan="4">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Users</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create User</h2>
+      <input name="full_name" class="w-full border rounded px-3 py-2" placeholder="Full name" required>
+      <input name="email" type="email" class="w-full border rounded px-3 py-2" placeholder="Email" required>
+      <select name="role" class="w-full border rounded px-3 py-2" required>
+        {% for role in roles %}
+          <option value="{{ role }}">{{ role }}</option>
+        {% endfor %}
+      </select>
+      <input name="password" type="password" class="w-full border rounded px-3 py-2" placeholder="Password" required>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Users</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Reset Password</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr class="border-b">
+              <td class="py-2">{{ user.full_name }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role }}</td>
+              <td>{{ "Active" if user.is_active else "Pending" }}</td>
+              <td>
+                <form method="post" action="/admin/users/{{ user.id }}/reset-password" class="flex gap-2">
+                  <input name="new_password" type="password" class="border rounded px-2 py-1" placeholder="New password" required>
+                  <button class="bg-slate-900 text-white px-3 py-1 rounded" type="submit">Reset</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-xs text-slate-500 mt-2">Passwords are stored securely (hashed). Admins can reset, not view, passwords.</div>
+    </div>
+  </div>
+{% endblock %}

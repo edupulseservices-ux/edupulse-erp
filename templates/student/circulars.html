@@ -1,0 +1,41 @@
+{% extends "student/base.html" %}
+{% block title %}Circulars{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Circulars (My Wing)</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Title</th>
+          <th>By</th>
+          <th>Date</th>
+          <th>File</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.title }}</td>
+            <td>
+              {{ row.creator.full_name if row.creator else "-" }}
+              {% if row.creator and row.creator.role == "principal" %}
+                <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-xs">Principal Office</span>
+              {% endif %}
+            </td>
+            <td>{{ row.created_at.date() if row.created_at else "" }}</td>
+            <td>
+              {% if row.file_path %}
+                <a class="text-blue-600" href="/uploads/{{ row.file_path | replace('uploads/', '') }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="4">No circulars for your wing yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "student/base.html" %}
+{% block title %}My Account | Student{% endblock %}
+{% block content %}
+  <div class="max-w-2xl space-y-4">
+    <div class="bg-white rounded border p-5">
+      <h1 class="text-2xl font-semibold">My Account</h1>
+      <p class="text-sm text-slate-600 mt-1">Manage profile picture and logout.</p>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">Profile Picture</h2>
+      <div class="flex items-center gap-4 mb-4">
+        {% if student.photo_path %}
+          <img src="/uploads/{{ student.photo_path | replace('uploads/', '') }}" alt="Profile photo" class="h-20 w-20 rounded-full object-cover border">
+        {% else %}
+          <div class="h-20 w-20 rounded-full bg-slate-200 border flex items-center justify-center text-slate-600">N/A</div>
+        {% endif %}
+        <div class="text-sm text-slate-600">{{ student.full_name }}</div>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="space-y-3">
+        <input type="hidden" name="action" value="update_photo">
+        <input type="file" name="photo" accept="image/*" class="block w-full border rounded px-3 py-2 text-sm">
+        <button class="bg-slate-900 text-white px-4 py-2 rounded">Update Picture</button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">Change Password</h2>
+      <form method="post" class="space-y-3 max-w-md">
+        <input type="hidden" name="action" value="change_password">
+        <input type="password" name="current_password" placeholder="Current password" class="block w-full border rounded px-3 py-2 text-sm" required>
+        <input type="password" name="new_password" placeholder="New password (min 8 chars)" class="block w-full border rounded px-3 py-2 text-sm" required>
+        <input type="password" name="confirm_password" placeholder="Confirm new password" class="block w-full border rounded px-3 py-2 text-sm" required>
+        <button class="bg-slate-900 text-white px-4 py-2 rounded">Change Password</button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">Session</h2>
+      <a href="/logout" class="inline-block border border-red-300 text-red-700 px-4 py-2 rounded hover:bg-red-50">Logout</a>
+    </div>
+  </div>
+{% endblock %}

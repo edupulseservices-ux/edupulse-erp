@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Competitions (View)</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Teacher</th>
+          <th>Announced By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ c.title }}</td>
+            <td>{{ c.category }}</td>
+            <td>{{ c.status }}</td>
+            <td>{{ c.creator.full_name if c.creator else "-" }}</td>
+            <td>{{ c.announcer.full_name if c.announcer else "-" }}</td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="5">No competitions yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

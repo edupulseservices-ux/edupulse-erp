@@ -1,0 +1,81 @@
+{% extends "student/base.html" %}
+{% block title %}Professional CV | {{ student.full_name }}{% endblock %}
+{% block content %}
+<style>
+  .resume-wrap{max-width:900px;margin:0 auto}.resume-paper{width:100%;min-height:1120px;background:#fff;border:1px solid #d8dee8;box-shadow:0 24px 60px rgba(15,23,42,.12);padding:56px 64px;color:#172033}.resume-serif{font-family:Georgia,"Times New Roman",serif}.resume-label{font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#64748b}.resume-rule{border-top:1px solid #172033}.resume-section{display:grid;grid-template-columns:150px 1fr;gap:32px;padding:24px 0;border-top:1px solid #cbd5e1}.resume-table{width:100%;border-collapse:collapse}.resume-table th{padding:8px 6px;border-bottom:1px solid #172033;text-align:left;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#64748b}.resume-table td{padding:9px 6px;border-bottom:1px solid #e2e8f0;font-size:11px;vertical-align:top}
+  @media(max-width:700px){.resume-paper{min-height:0;padding:30px 24px}.resume-section{grid-template-columns:1fr;gap:12px}}
+  @media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body *{visibility:hidden!important}.resume-wrap,.resume-wrap *{visibility:visible!important}.resume-wrap{position:absolute;inset:0;width:100%;max-width:none}.resume-paper{min-height:0;border:0;box-shadow:none;padding:0}.print-hide{display:none!important}}
+</style>
+<div class="resume-wrap">
+  <div class="print-hide mb-4 flex items-center justify-between">
+    <div><p class="text-xs font-bold uppercase tracking-[.2em] text-slate-400">Career document</p><h1 class="font-serif text-2xl">Professional CV</h1></div>
+    <button type="button" onclick="window.print()" class="bg-slate-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white">Save as PDF / Print</button>
+  </div>
+
+  <article class="resume-paper">
+    <header class="grid grid-cols-[1fr_auto] items-start gap-8 pb-9">
+      <div>
+        <p class="resume-label">Student curriculum vitae</p>
+        <h1 class="resume-serif mt-3 text-5xl leading-none tracking-tight">{{ student.full_name }}</h1>
+        <p class="mt-4 text-sm font-medium text-indigo-800">Class {{ student.student_class.name }}-{{ student.student_class.section }} | Academic Session {{ student.academic_year.name }}</p>
+        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-600">
+          <span>{{ current_user.email }}</span>
+          {% if student.guardian_phone %}<span>{{ student.guardian_phone }}</span>{% endif %}
+          <span>Admission {{ student.admission_no }}</span>
+        </div>
+      </div>
+      {% if student.photo_path %}<img src="/uploads/{{ student.photo_path | replace('uploads/','') }}" class="h-28 w-24 object-cover grayscale" alt="{{ student.full_name }}">{% endif %}
+    </header>
+
+    <div class="h-1 bg-indigo-800"></div>
+
+    <section class="resume-section border-t-0">
+      <h2 class="resume-label">Profile</h2>
+      <p class="text-[12px] leading-6 text-slate-700">
+        Class {{ student.student_class.name }}-{{ student.student_class.section }} student with
+        {{ cv_stats.result_count }} recorded academic result{{ '' if cv_stats.result_count == 1 else 's' }}
+        across {{ cv_stats.subject_count }} subject{{ '' if cv_stats.subject_count == 1 else 's' }}
+        and {{ cv_stats.achievement_count }} documented achievement{{ '' if cv_stats.achievement_count == 1 else 's' }}.
+        {% if cv_stats.average is not none %}Current recorded academic average: {{ cv_stats.average }}%.{% endif %}
+      </p>
+    </section>
+
+    <section class="resume-section">
+      <h2 class="resume-label">Education</h2>
+      <div>
+        <div class="flex justify-between gap-5"><div><h3 class="resume-serif text-lg font-bold">Secondary School Student</h3><p class="mt-1 text-[11px] text-slate-600">Class {{ student.student_class.name }}-{{ student.student_class.section }}</p></div><span class="text-[11px] text-slate-500">{{ student.academic_year.name }}</span></div>
+        <div class="mt-4 grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 text-[11px]"><div><span class="resume-label block mb-1">Admission number</span>{{ student.admission_no }}</div>{% if student.roll_no %}<div><span class="resume-label block mb-1">Roll number</span>{{ student.roll_no }}</div>{% endif %}{% if student.dob %}<div><span class="resume-label block mb-1">Date of birth</span>{{ student.dob.strftime('%d %B %Y') }}</div>{% endif %}</div>
+      </div>
+    </section>
+
+    <section class="resume-section">
+      <h2 class="resume-label">Academic record</h2>
+      <div>
+        {% if cv_stats.average is not none %}<div class="mb-4 flex items-end gap-3"><strong class="resume-serif text-4xl">{{ cv_stats.average }}%</strong><span class="pb-1 text-[10px] uppercase tracking-wider text-slate-500">Recorded average</span></div>{% endif %}
+        <table class="resume-table">
+          <thead><tr><th>Exam</th><th>Subject</th><th>Score</th><th>Grade</th></tr></thead>
+          <tbody>
+          {% for result in results %}<tr><td>{{ result.exam_name }}</td><td>{{ result.subject.name if result.subject else '-' }}</td><td>{{ result.marks_obtained|round(1) }} / {{ result.max_marks|round(1) }}{% if result.max_marks %} ({{ ((result.marks_obtained / result.max_marks) * 100)|round|int }}%){% endif %}</td><td>{{ result.grade or '-' }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-slate-400">No academic results have been recorded yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="resume-section">
+      <h2 class="resume-label">Achievements</h2>
+      <div class="space-y-5">
+        {% for item in achievements %}
+        <div class="grid grid-cols-[90px_1fr] gap-4">
+          <time class="text-[10px] text-slate-500">{{ item.event_date.strftime('%b %Y') }}</time>
+          <div><h3 class="resume-serif text-[15px] font-bold">{{ item.title }}</h3><p class="mt-1 text-[11px] text-slate-600">{{ item.category }} | {{ item.level }}{% if item.position %} | {{ item.position }}{% endif %}</p>{% if item.event_name or item.organizer %}<p class="mt-1 text-[10px] text-slate-400">{{ item.event_name or '' }}{% if item.event_name and item.organizer %}, {% endif %}{{ item.organizer or '' }}</p>{% endif %}</div>
+        </div>
+        {% else %}<p class="text-[11px] text-slate-400">No achievements have been documented yet.</p>{% endfor %}
+      </div>
+    </section>
+
+    <footer class="mt-8 flex justify-between border-t border-slate-300 pt-4 text-[9px] uppercase tracking-[.14em] text-slate-400"><span>Generated from verified EduPulse records</span><span>{{ student.academic_year.name }}</span></footer>
+  </article>
+</div>
+{% endblock %}
+

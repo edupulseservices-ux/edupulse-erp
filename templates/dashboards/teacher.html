@@ -1,0 +1,17 @@
+{% extends "teacher/base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Teacher Dashboard</h1>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <a href="/teacher/attendance" class="bg-white p-4 rounded border hover:shadow">Attendance</a>
+    <a href="/teacher/homework" class="bg-white p-4 rounded border hover:shadow">Homework</a>
+    <a href="/teacher/results" class="bg-white p-4 rounded border hover:shadow">Results</a>
+    <a href="/teacher/leave" class="bg-white p-4 rounded border hover:shadow">Leave Requests</a>
+    <a href="/teacher/circulars" class="bg-white p-4 rounded border hover:shadow">Circulars</a>
+    <a href="/teacher/achievements" class="bg-white p-4 rounded border hover:shadow">Achievement Panel</a>
+    <a href="#" class="bg-white p-4 rounded border hover:shadow">Performance</a>
+    <a href="#" class="bg-white p-4 rounded border hover:shadow">Remarks</a>
+    <a href="#" class="bg-white p-4 rounded border hover:shadow">Syllabus</a>
+    <a href="#" class="bg-white p-4 rounded border hover:shadow">Time Table</a>
+  </div>
+{% endblock %}

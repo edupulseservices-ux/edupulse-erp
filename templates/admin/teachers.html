@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Teachers</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Teacher</h2>
+      <input name="employee_code" class="w-full border rounded px-3 py-2" placeholder="Employee code" required>
+      <input name="full_name" class="w-full border rounded px-3 py-2" placeholder="Full name" required>
+      <input name="email" class="w-full border rounded px-3 py-2" placeholder="Email">
+      <input name="password" type="password" class="w-full border rounded px-3 py-2" placeholder="Password (for login)">
+      <input name="phone" class="w-full border rounded px-3 py-2" placeholder="Phone">
+      <select name="wing_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Wing</option>
+        {% for wing in wings %}
+          <option value="{{ wing.id }}">{{ wing.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="user_id" class="w-full border rounded px-3 py-2">
+        <option value="">Linked user (optional)</option>
+        {% for user in users %}
+          <option value="{{ user.id }}">{{ user.full_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="photo" type="file" class="w-full border rounded px-3 py-2">
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Teachers</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Code</th>
+            <th>Wing</th>
+            <th>Reset Password</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for teacher in teachers %}
+            <tr class="border-b">
+              <td class="py-2">{{ teacher.full_name }}</td>
+              <td>{{ teacher.employee_code }}</td>
+              <td>{{ teacher.wing.name }}</td>
+              <td>
+                {% if teacher.user %}
+                  <form method="post" action="/admin/users/{{ teacher.user.id }}/reset-password" class="flex gap-2">
+                    <input name="new_password" type="password" class="border rounded px-2 py-1" placeholder="New password" required>
+                    <button class="bg-slate-900 text-white px-3 py-1 rounded" type="submit">Reset</button>
+                  </form>
+                {% else %}
+                  <span class="text-slate-500 text-xs">No login account</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

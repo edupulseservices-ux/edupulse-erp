@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Non-Academic Warning Signs</h1>
+  <p class="text-sm text-slate-600 mb-4">
+    Correlates drops in cafeteria spending, library visits, and extracurricular participation with academic decline.
+  </p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white p-4 rounded border">
+      <div class="text-xs text-slate-500">Flagged Students</div>
+      <div class="text-2xl font-semibold">{{ flagged_count }}</div>
+      <div class="text-xs text-slate-500 mt-1">Current 30-day comparison window</div>
+    </div>
+    <div class="bg-white p-4 rounded border lg:col-span-2">
+      <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <select name="class_id" class="border rounded px-3 py-2">
+          <option value="">Class (All)</option>
+          {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
+              {{ cls.name }}-{{ cls.section }}
+            </option>
+          {% endfor %}
+        </select>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="show_all" value="1" {% if show_all %}checked{% endif %}>
+          Show all students (not only flagged)
+        </label>
+        <button class="bg-slate-900 text-white rounded px-4 py-2">Apply</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded border mb-6">
+    <h2 class="font-semibold mb-3">Warning Feed</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Student</th>
+            <th>Class</th>
+            <th>Academic Drop</th>
+            <th>Cafeteria Drop</th>
+            <th>Library Drop</th>
+            <th>Extracurricular Drop</th>
+            <th>Signals</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% set s = row.signal %}
+            <tr class="border-b align-top {% if s.is_flagged %}bg-red-50/40{% endif %}">
+              <td class="py-2">
+                <a class="text-blue-600 font-semibold" href="/admin/students/{{ row.student.id }}">{{ row.student.full_name }}</a>
+                <div class="text-xs text-slate-500">{{ s.window_label }}</div>
+              </td>
+              <td>{{ row.student.student_class.name }}-{{ row.student.student_class.section }}</td>
+              <td>
+                {% if s.academic_decline %}
+                  <span class="text-red-700 font-semibold">-{{ "%.1f"|format(s.academic_drop) }} pts</span>
+                {% elif s.academic_current is not none and s.academic_previous is not none %}
+                  <span class="text-emerald-700">Stable</span>
+                {% else %}
+                  <span class="text-slate-500">Insufficient data</span>
+                {% endif %}
+              </td>
+              <td>{{ "%.1f"|format(s.cafeteria_drop) }}%</td>
+              <td>{{ "%.1f"|format(s.library_drop) }}%</td>
+              <td>{{ "%.1f"|format(s.extracurricular_drop) }}%</td>
+              <td>
+                {% if s.reasons %}
+                  <ul class="list-disc ml-4">
+                    {% for reason in s.reasons %}
+                      <li>{{ reason }}</li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <span class="text-slate-500">No non-academic drops</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          {% if rows|length == 0 %}
+            <tr>
+              <td colspan="7" class="py-3 text-slate-500">No students matched current warning filters.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded border">
+    <h2 class="font-semibold mb-2">Cafeteria / Library Integration Feed</h2>
+    <p class="text-sm text-slate-600">
+      POS entry and transaction ingestion are reserved for the upcoming Canteen Head dashboard.
+      This page is now read-only analytics for admin/principal/coordinator.
+    </p>
+  </div>
+{% endblock %}

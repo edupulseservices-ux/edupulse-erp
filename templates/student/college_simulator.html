@@ -1,0 +1,66 @@
+{% extends "student/base.html" %}
+{% block title %}College Admission Simulator | Student{% endblock %}
+{% block content %}
+  <div class="bg-white rounded border p-5 mb-4">
+    <h1 class="text-2xl font-semibold">College Admission Simulator</h1>
+    <p class="text-sm text-slate-600 mt-1">Enter your dream college and get current probability + exact roadmap.</p>
+  </div>
+
+  <form method="post" class="bg-white rounded border p-5 mb-4 space-y-3">
+    <div class="grid md:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">Type Any College Name</label>
+        <input name="dream_college_name" value="{{ custom_college_name or '' }}" class="w-full border rounded px-3 py-2" placeholder="e.g. VIT, DU, NIT Trichy, XYZ University">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">Or Use Quick Pick</label>
+        <select name="dream_college" class="w-full border rounded px-3 py-2">
+          {% for key, item in colleges.items() %}
+            <option value="{{ key }}" {% if selected_college == key %}selected{% endif %}>{{ item.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="bg-slate-900 text-white px-4 py-2 rounded">Simulate</button>
+  </form>
+
+  {% if simulation %}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div class="bg-white rounded border p-5">
+        <div class="text-sm text-slate-500">Current Probability</div>
+        <div class="text-4xl font-semibold mt-1">{{ simulation.probability }}%</div>
+        <div class="mt-3 h-3 bg-slate-200 rounded">
+          <div class="h-3 rounded bg-blue-600" style="width: {{ simulation.probability }}%"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded border p-5">
+        <h2 class="font-semibold mb-2">Your Current Profile</h2>
+        <div class="text-sm space-y-1">
+          <div>Academics: <span class="font-semibold">{{ simulation.profile.academics }}%</span></div>
+          <div>Olympiads/major wins: <span class="font-semibold">{{ simulation.profile.olympiads }}</span></div>
+          <div>Leadership score: <span class="font-semibold">{{ simulation.profile.leadership }}</span></div>
+          <div>Portfolio score: <span class="font-semibold">{{ simulation.profile.portfolio }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded border p-5 mb-4">
+      <h2 class="font-semibold mb-2">Target Benchmarks ({{ simulation.college.label }})</h2>
+      <div class="text-sm grid md:grid-cols-2 gap-2">
+        <div>Academic target: <span class="font-semibold">{{ simulation.targets.academics }}%</span></div>
+        <div>Olympiads target: <span class="font-semibold">{{ simulation.targets.olympiads }}</span></div>
+        <div>Leadership target: <span class="font-semibold">{{ simulation.targets.leadership }}</span></div>
+        <div>Portfolio target: <span class="font-semibold">{{ simulation.targets.portfolio }}</span></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-2">Exact Roadmap</h2>
+      <ol class="list-decimal ml-5 text-sm space-y-2">
+        {% for step in simulation.roadmap %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+{% endblock %}

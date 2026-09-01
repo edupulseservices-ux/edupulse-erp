@@ -1,0 +1,50 @@
+{% extends "student/base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">My Attendance</h1>
+  <div class="bg-white p-4 rounded border mb-4">
+    <div class="text-lg font-semibold">{{ student.full_name }}</div>
+    <div class="text-sm text-slate-500">{{ student.student_class.name }}-{{ student.student_class.section }}</div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+    <div class="bg-white p-3 rounded border"><div class="text-xs text-slate-500">Present</div><div class="text-lg font-semibold">{{ total_present }}</div></div>
+    <div class="bg-white p-3 rounded border"><div class="text-xs text-slate-500">Absent</div><div class="text-lg font-semibold">{{ total_absent }}</div></div>
+    <div class="bg-white p-3 rounded border"><div class="text-xs text-slate-500">Late</div><div class="text-lg font-semibold">{{ total_late }}</div></div>
+    <div class="bg-white p-3 rounded border"><div class="text-xs text-slate-500">Half-day</div><div class="text-lg font-semibold">{{ total_half }}</div></div>
+    <div class="bg-white p-3 rounded border"><div class="text-xs text-slate-500">Leave</div><div class="text-lg font-semibold">{{ total_leave }}</div></div>
+  </div>
+
+  <div class="bg-white p-5 rounded border">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
+      <div><h2 class="font-semibold">Monthly Distribution</h2><p class="mt-1 text-xs text-slate-500">{{ month_label }} - {{ chart_total }} calendar days</p></div>
+      <form method="get" class="flex gap-2">
+        <input type="number" name="month" min="1" max="12" value="{{ month }}" class="border rounded px-2 py-1 w-20">
+        <input type="number" name="year" value="{{ year }}" class="border rounded px-2 py-1 w-24">
+        <button class="bg-slate-900 text-white px-3 py-1 rounded" type="submit">Go</button>
+      </form>
+    </div>
+    <div class="grid items-center gap-8 md:grid-cols-[minmax(260px,1fr)_minmax(260px,.8fr)]">
+      <div class="flex justify-center">
+        <div class="relative aspect-square w-full max-w-[390px] rounded-full shadow-inner" style="background: conic-gradient({{ chart_gradient }});" role="img" aria-label="Attendance distribution for {{ month_label }}">
+          <div class="absolute inset-[34%] grid place-items-center rounded-full bg-white text-center shadow-sm">
+            <div><strong class="block text-3xl">{{ total_present }}</strong><span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Days present</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 class="mb-3 text-sm font-semibold">Attendance by status</h3>
+        <div class="divide-y divide-slate-100 border-y border-slate-200">
+          {% for item in chart_items %}
+          <div class="grid grid-cols-[12px_1fr_auto_auto] items-center gap-3 py-3 text-sm">
+            <span class="h-3 w-3 rounded-full" style="background: {{ item.color }}"></span>
+            <span class="font-medium">{{ item.label }}</span>
+            <span class="text-slate-500">{{ item.count }} day{{ '' if item.count == 1 else 's' }}</span>
+            <span class="w-12 text-right text-xs text-slate-400">{{ ((item.count * 100 / chart_total) | round(1)) }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

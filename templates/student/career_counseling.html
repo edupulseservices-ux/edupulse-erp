@@ -1,0 +1,128 @@
+{% extends "student/base.html" %}
+{% block title %}Career Counseling | Student{% endblock %}
+{% block content %}
+  <div class="bg-white rounded border p-5 mb-4">
+    <h1 class="text-2xl font-semibold">Career Counseling</h1>
+    <p class="text-sm text-slate-600 mt-1">Quick profile quiz: interests, strengths, work style, constraints, and goals.</p>
+  </div>
+
+  <form method="post" class="space-y-4">
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">1) Interests (select at least 2)</h2>
+      <div class="grid md:grid-cols-2 gap-2 text-sm">
+        {% set opts = [
+          ("coding", "Coding / Technology"),
+          ("biology", "Biology / Healthcare"),
+          ("accounts", "Commerce / Accounts"),
+          ("debate", "Debate / Law / Writing"),
+          ("design", "Design / Creativity"),
+          ("leadership", "Leadership / Business"),
+          ("math", "Math / Analytics"),
+          ("social_science", "Social Science / Policy")
+        ] %}
+        {% for key, label in opts %}
+          <label class="flex items-center gap-2 border rounded px-3 py-2">
+            <input type="checkbox" name="interests" value="{{ key }}" {% if key in form_state.interests %}checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">2) Strengths (select at least 1)</h2>
+      <div class="grid md:grid-cols-2 gap-2 text-sm">
+        {% set strengths = [
+          ("problem_solving", "Problem Solving"),
+          ("communication", "Communication"),
+          ("creativity", "Creativity"),
+          ("consistency", "Consistency / Discipline"),
+          ("empathy", "Empathy / Helping Others")
+        ] %}
+        {% for key, label in strengths %}
+          <label class="flex items-center gap-2 border rounded px-3 py-2">
+            <input type="checkbox" name="strengths" value="{{ key }}" {% if key in form_state.strengths %}checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded border p-5">
+        <h2 class="font-semibold mb-3">3) Preferred Work Style</h2>
+        <select name="work_style" class="border rounded px-3 py-2 w-full text-sm">
+          <option value="">Select work style</option>
+          <option value="people" {% if form_state.work_style == "people" %}selected{% endif %}>People-focused</option>
+          <option value="data" {% if form_state.work_style == "data" %}selected{% endif %}>Data / Numbers</option>
+          <option value="creative" {% if form_state.work_style == "creative" %}selected{% endif %}>Creative / Design</option>
+          <option value="field" {% if form_state.work_style == "field" %}selected{% endif %}>Field / Operations</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded border p-5">
+        <h2 class="font-semibold mb-3">4) Main Aspiration</h2>
+        <select name="aspiration" class="border rounded px-3 py-2 w-full text-sm">
+          <option value="">Select aspiration</option>
+          <option value="impact" {% if form_state.aspiration == "impact" %}selected{% endif %}>Social Impact</option>
+          <option value="high_income" {% if form_state.aspiration == "high_income" %}selected{% endif %}>High Income Growth</option>
+          <option value="stability" {% if form_state.aspiration == "stability" %}selected{% endif %}>Stability</option>
+          <option value="innovation" {% if form_state.aspiration == "innovation" %}selected{% endif %}>Innovation / Building New Things</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">5) Constraints (optional)</h2>
+      <div class="grid md:grid-cols-3 gap-2 text-sm">
+        {% set constraints = [
+          ("low_budget", "Need low-cost path"),
+          ("early_income", "Need early income"),
+          ("city_limited", "Need location-flexible options")
+        ] %}
+        {% for key, label in constraints %}
+          <label class="flex items-center gap-2 border rounded px-3 py-2">
+            <input type="checkbox" name="constraints" value="{{ key }}" {% if key in form_state.constraints %}checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button class="bg-slate-900 text-white px-4 py-2 rounded">Get Personalized Career Suggestions</button>
+  </form>
+
+  {% if subject_profile %}
+    <div class="bg-white rounded border p-4 mt-4">
+      <h2 class="font-semibold mb-2">Auto Included: Subject Performance Signal</h2>
+      <div class="text-sm text-slate-600">Your result data is used as one signal (not the only signal):</div>
+      <div class="flex flex-wrap gap-2 mt-2 text-xs">
+        {% for key, pct in subject_profile.items() %}
+          <span class="px-2 py-1 rounded bg-slate-100 border">{{ key|replace("_", " ") }}: {{ "%.1f"|format(pct) }}%</span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if recommendations %}
+    <div class="space-y-3 mt-4">
+      {% for rec in recommendations %}
+        <div class="bg-white rounded border p-4 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-lg font-semibold">{{ rec.item.title }}</div>
+            <div class="text-sm text-slate-600 mt-1">
+              Confidence: {{ rec.confidence }}% | Score: {{ rec.score }} | Streams: {{ rec.item.streams|join(", ") }}
+            </div>
+            <ul class="list-disc ml-5 mt-2 text-sm text-slate-700">
+              {% for reason in rec.why %}
+                <li>{{ reason }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <a href="/student/career-counseling/{{ rec.slug }}" class="bg-blue-600 text-white px-4 py-2 rounded text-sm">Open Roadmap</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
+

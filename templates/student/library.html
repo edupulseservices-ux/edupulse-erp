@@ -1,0 +1,45 @@
+{% extends "student/base.html" %}
+{% block title %}Library | Student{% endblock %}
+{% block content %}
+  <div class="bg-white rounded border p-5 mb-4">
+    <h1 class="text-2xl font-semibold">My Borrowed Books</h1>
+    <p class="text-sm text-slate-600 mt-1">Track due dates, overdue status, and returns.</p>
+  </div>
+
+  <div class="bg-white rounded border p-4">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2 pr-4">Book</th>
+            <th class="py-2 pr-4">Issued On</th>
+            <th class="py-2 pr-4">Due On</th>
+            <th class="py-2 pr-4">Returned On</th>
+            <th class="py-2 pr-4">Status</th>
+            <th class="py-2 pr-4">Fine</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in items %}
+            <tr class="border-b">
+              <td class="py-2 pr-4">{{ i.book.title if i.book else "-" }}</td>
+              <td class="py-2 pr-4">{{ i.issued_on }}</td>
+              <td class="py-2 pr-4">{{ i.due_on }}</td>
+              <td class="py-2 pr-4">{{ i.returned_on or "-" }}</td>
+              <td class="py-2 pr-4">
+                {{ i.status }}
+                {% if meta[i.id].overdue_days > 0 %}
+                  <span class="text-red-600 text-xs">(Overdue {{ meta[i.id].overdue_days }} day(s))</span>
+                {% endif %}
+              </td>
+              <td class="py-2 pr-4">{{ i.fine_amount or 0 }}</td>
+            </tr>
+          {% else %}
+            <tr><td class="py-3 text-slate-500" colspan="6">No library records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+

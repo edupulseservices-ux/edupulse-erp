@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .metric-stack { position: relative; height: 390px; perspective: 1200px; overflow: visible; }
+  .metric-card { position: absolute; top: 18px; left: 50%; width: min(290px, calc(100vw - 64px)); height: 330px; transform-origin: 50% 110%; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .3s ease; cursor: pointer; }
+  .metric-card:focus-visible { outline: 3px solid #818cf8; outline-offset: 4px; }
+  .metric-card:nth-child(1) { background: #7f1d1d; }
+  .metric-card:nth-child(2) { background: #92400e; }
+  .metric-card:nth-child(3) { background: #3730a3; }
+  .metric-card:nth-child(4) { background: #14532d; }
+  .metric-card:nth-child(5) { background: #172554; }
+  .dashboard-lower { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2rem; align-items: start; transition: grid-template-columns .45s ease; }
+  .dashboard-lower.cards-expanded { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-lower.cards-expanded .dashboard-content { grid-column: 1; }
+  .editorial-rule { height: 1px; background: #d7dce3; }
+  @media (max-width: 1023px) {
+    .dashboard-lower { grid-template-columns: minmax(0, 1fr); }
+    .metric-stack { height: 350px; overflow-x: auto; }
+    .metric-card { height: 300px; }
+  }
+</style>
+
+<div class="mb-8">
+  <p style="font-family: 'Caveat', cursive;" class="text-4xl font-semibold text-slate-900 sm:text-5xl">Hello, Administrator</p>
+</div>
+
+<section class="mb-8">
+  <div class="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+    <div><p class="text-[10px] font-bold uppercase tracking-[.24em] text-slate-400">{{ attendance_heatmap[0].date[:4] }} calendar year / 365 days</p><h2 class="font-serif text-2xl text-slate-900">Overall attendance</h2></div>
+    <div class="flex items-center gap-1.5 text-[10px] text-slate-500"><span>Less</span>{% for level in range(5) %}<span class="h-3 w-3 rounded-[3px] attendance-level-{{ level }}"></span>{% endfor %}<span>More</span><span class="ml-2 h-3 w-3 rounded-[3px] attendance-holiday"></span><span>Holiday</span></div>
+  </div>
+  <div class="editorial-rule mb-5"></div>
+  <div class="overflow-x-auto pb-2">
+    <div class="attendance-heatmap" aria-label="Overall attendance heatmap for the last 365 days">
+      {% for day in attendance_heatmap %}
+        <span class="attendance-cell {% if day.is_holiday %}attendance-holiday{% else %}attendance-level-{{ day.level }}{% endif %}" title="Day {{ day.day_number }} / {{ day.date }} - {{ 'Upcoming' if day.is_future else (('Demo holiday' if day.is_demo else 'School holiday') if day.is_holiday else ((day.percentage ~ '% demo attendance') if day.is_demo else (day.percentage ~ '% attendance' if day.percentage is not none else 'No attendance recorded'))) }}"></span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div id="dashboard-lower" class="dashboard-lower">
+  <section>
+    <div class="mb-3 flex items-end justify-between">
+      <div><p class="text-[10px] font-bold uppercase tracking-[.24em] text-slate-400">At a glance</p><h2 class="font-serif text-xl text-slate-900">School figures</h2></div>
+      <p id="stack-instruction" class="text-[10px] text-slate-400">Tap a card to spread</p>
+    </div>
+    <div id="metric-stack" class="metric-stack">
+      {% for label, value, kicker, href in [
+        ('Non-Academic Alerts', flagged_students, 'Student wellbeing', '/admin/non-academic-warning-signs'),
+        ('Pending Leaves', pending_leaves, 'People operations', '/admin/leave-approvals'),
+        ('Pending Signups', pending_apps, 'Admissions desk', '/admin/student-approvals'),
+        ('Total Teachers', total_teachers, 'Faculty register', '/admin/teachers'),
+        ('Total Students', total_students, 'Current enrolment', '/admin/students')
+      ] %}
+      <button type="button" data-href="{{ href }}" class="metric-card overflow-hidden rounded-[26px] border border-white/10 p-7 text-left text-white shadow-2xl" aria-label="Show {{ label }}">
+        <span class="relative flex h-full flex-col">
+          <span class="flex items-center justify-between border-b border-white/15 pb-4 text-[10px] font-bold uppercase tracking-[.22em] text-stone-400"><span>{{ kicker }}</span><span>0{{ loop.index }}</span></span>
+          <span class="mt-7 font-serif text-7xl leading-none tracking-tight">{{ value }}</span>
+          <span class="mt-3 text-xl font-medium tracking-tight">{{ label }}</span>
+          <span class="card-footer mt-auto flex items-center justify-between border-t border-white/15 pt-4 text-xs text-stone-400"><span class="card-edition">EduPulse annual desk</span><span class="whitespace-nowrap font-bold text-white">Open record &rarr;</span></span>
+        </span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="dashboard-content min-w-0 space-y-7">
+    <div class="grid gap-7 xl:grid-cols-2">
+      <section>
+        <div class="mb-3 flex items-end justify-between"><div><p class="text-[10px] font-bold uppercase tracking-[.24em] text-slate-400">Action required</p><h2 class="font-serif text-2xl">Approval queue</h2></div><a href="/admin/student-approvals" class="text-xs font-bold">View all &rarr;</a></div>
+        <div class="editorial-rule"></div>
+        <div class="py-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider">Student signups</h3>
+          {% for app in approvals %}<a class="mt-2 flex justify-between border-b border-slate-100 py-2 text-sm" href="/admin/student-approvals"><span>{{ app.user.full_name }}</span><span class="font-bold">Review</span></a>{% else %}<p class="py-3 text-sm text-slate-400">No pending student signups.</p>{% endfor %}
+          <h3 class="mt-4 text-xs font-bold uppercase tracking-wider">Leave requests</h3>
+          {% for leave in leaves %}<a class="mt-2 flex justify-between border-b border-slate-100 py-2 text-sm" href="/admin/leave-approvals"><span>{{ leave.requester.full_name }}</span><span class="text-slate-400">{{ leave.start_date }} - {{ leave.end_date }}</span></a>{% else %}<p class="py-3 text-sm text-slate-400">No pending leave requests.</p>{% endfor %}
+        </div>
+      </section>
+
+      <section>
+        <p class="text-[10px] font-bold uppercase tracking-[.24em] text-slate-400">Administrative desk</p><h2 class="font-serif text-2xl">Quick actions</h2>
+        <div class="editorial-rule my-3"></div>
+        <div class="grid grid-cols-2 gap-x-5">
+          {% for href, label in [('/admin/student-approvals','Approve students'),('/admin/student-promotion','Promote students'),('/admin/students','Manage students'),('/admin/teachers','Manage teachers'),('/admin/staff','Staff accounts'),('/admin/audit','Audit log'),('/admin/search','Search'),('/admin/export/students','Export CSV')] %}
+          <a class="flex items-center justify-between border-b border-slate-200 py-3 text-sm font-medium hover:italic" href="{{ href }}"><span>{{ label }}</span><span>&nearr;</span></a>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <p class="text-[10px] font-bold uppercase tracking-[.24em] text-slate-400">Directory</p><h2 class="font-serif text-2xl">Global search</h2>
+      <form method="get" action="/admin/search" class="mt-3 flex border-b-2 border-slate-900">
+        <input name="q" class="w-full bg-transparent px-1 py-3 text-sm outline-none" placeholder="Search students or teachers...">
+        <button class="px-4 text-xs font-extrabold uppercase tracking-widest" type="submit">Search</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const stack = document.getElementById("metric-stack");
+    const dashboardLower = document.getElementById("dashboard-lower");
+    if (!stack) return;
+    const instruction = document.getElementById("stack-instruction");
+    const layout = () => {
+      const expanded = stack.classList.contains("is-expanded");
+      const available = Math.max(0, stack.clientWidth - 290);
+      const spread = expanded ? Math.min(190, available / 4) : 5;
+      [...stack.children].forEach((card, index, cards) => {
+        const distance = cards.length - 1 - index;
+        card.style.zIndex = index + 1;
+        const x = (index - 2) * spread;
+        const rotation = expanded ? (index - 2) * 3 : (index - 2) * 2.2;
+        const y = expanded ? Math.abs(index - 2) * 10 : distance * -5;
+        card.style.transform = `translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rotation}deg) scale(${expanded ? 1 : 1 - distance * .018})`;
+        card.style.opacity = "1";
+        card.setAttribute("aria-expanded", String(expanded));
+      });
+      instruction.textContent = expanded ? "Choose a card to open" : "Tap a card to spread";
+    };
+    [...stack.children].forEach(card => card.addEventListener("click", () => {
+      if (stack.classList.contains("is-expanded")) {
+        window.location.href = card.dataset.href;
+        return;
+      }
+      stack.classList.add("is-expanded");
+      dashboardLower.classList.add("cards-expanded");
+      layout();
+    }));
+    window.addEventListener("resize", layout);
+    layout();
+  })();
+</script>
+{% endblock %}

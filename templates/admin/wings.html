@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Wings</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Wing</h2>
+      <input name="name" class="w-full border rounded px-3 py-2" placeholder="Wing name" required>
+      <select name="coordinator_id" class="w-full border rounded px-3 py-2">
+        <option value="">Coordinator (optional)</option>
+        {% for coordinator in coordinators %}
+          <option value="{{ coordinator.id }}">{{ coordinator.full_name }}</option>
+        {% endfor %}
+      </select>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Wings</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Coordinator</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wing in wings %}
+            <tr class="border-b">
+              <td class="py-2">{{ wing.name }}</td>
+              <td>{{ wing.coordinator.full_name if wing.coordinator else "-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

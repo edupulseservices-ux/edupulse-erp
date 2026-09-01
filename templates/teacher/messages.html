@@ -1,0 +1,138 @@
+{% extends "teacher/base.html" %}
+{% block title %}Messages | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Teacher Messages</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Send Message</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="target_type" id="msg_target_type" class="border rounded px-3 py-2" required>
+          <option value="class">Class</option>
+          <option value="student">Student</option>
+        </select>
+      </div>
+      <div id="msg_class_block" class="grid grid-cols-2 gap-2">
+        <select id="msg_class_name" class="border rounded px-3 py-2">
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="msg_class_section" class="border rounded px-3 py-2">
+          <option value="">Section</option>
+        </select>
+        <input type="hidden" name="class_id" id="msg_class_id">
+      </div>
+      <div id="msg_student_block" class="hidden">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="msg_student_class_name" class="border rounded px-3 py-2">
+            <option value="">Class</option>
+            {% for name in classes|map(attribute='name')|unique|list %}
+              <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+          <select id="msg_student_class_section" class="border rounded px-3 py-2">
+            <option value="">Section</option>
+          </select>
+          <input type="hidden" id="msg_student_class_id">
+        </div>
+        <select name="student_id" id="msg_student_id" class="border rounded px-3 py-2 w-full mt-2">
+          <option value="">Select Student</option>
+        </select>
+      </div>
+      <input name="subject" class="w-full border rounded px-3 py-2" placeholder="Subject" required>
+      <textarea name="body" class="w-full border rounded px-3 py-2" rows="6" placeholder="Message" required></textarea>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Send</button>
+    </form>
+
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Sent Messages</h2>
+      <div class="space-y-3">
+        {% for msg in items %}
+          <div class="border rounded p-3">
+            <div class="font-semibold">{{ msg.subject }}</div>
+            <div class="text-xs text-slate-500">
+              {{ msg.created_at }} ·
+              {% if msg.target_type == "class" %}
+                Class {{ msg.target_class.name }}-{{ msg.target_class.section }}
+              {% else %}
+                Student {{ msg.target_student.full_name }}
+              {% endif %}
+            </div>
+            <p class="text-sm mt-2">{{ msg.body }}</p>
+            <a class="text-blue-600 text-sm" href="/teacher/messages/{{ msg.id }}">Open Thread</a>
+          </div>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <div class="text-sm text-slate-500">No messages yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const classData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+
+  const targetType = document.getElementById("msg_target_type");
+  const classBlock = document.getElementById("msg_class_block");
+  const studentBlock = document.getElementById("msg_student_block");
+
+  const classNameEl = document.getElementById("msg_class_name");
+  const classSectionEl = document.getElementById("msg_class_section");
+  const classIdEl = document.getElementById("msg_class_id");
+
+  const studentClassNameEl = document.getElementById("msg_student_class_name");
+  const studentClassSectionEl = document.getElementById("msg_student_class_section");
+  const studentClassIdEl = document.getElementById("msg_student_class_id");
+  const studentSelect = document.getElementById("msg_student_id");
+
+  function fillSections(sectionEl) {
+    sectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateClassId() {
+    const match = classData.find(c => c.name === classNameEl.value && c.section === classSectionEl.value);
+    classIdEl.value = match ? match.id : "";
+  }
+  async function updateStudentClassId() {
+    const match = classData.find(c => c.name === studentClassNameEl.value && c.section === studentClassSectionEl.value);
+    const classId = match ? match.id : "";
+    studentClassIdEl.value = classId;
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    if (!classId) return;
+    studentSelect.innerHTML = "<option value=''>Loading...</option>";
+    const res = await fetch(`/teacher/students?class_id=${classId}`);
+    const data = await res.json();
+    studentSelect.innerHTML = "<option value=''>Select Student</option>";
+    data.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      studentSelect.appendChild(opt);
+    });
+  }
+  function toggleTarget() {
+    if (targetType.value === "student") {
+      classBlock.classList.add("hidden");
+      studentBlock.classList.remove("hidden");
+    } else {
+      studentBlock.classList.add("hidden");
+      classBlock.classList.remove("hidden");
+    }
+  }
+  targetType.addEventListener("change", toggleTarget);
+
+  classNameEl.addEventListener("change", updateClassId);
+  classSectionEl.addEventListener("change", updateClassId);
+  studentClassNameEl.addEventListener("change", updateStudentClassId);
+  studentClassSectionEl.addEventListener("change", updateStudentClassId);
+  fillSections(classSectionEl);
+  fillSections(studentClassSectionEl);
+  toggleTarget();
+</script>
+{% endblock %}

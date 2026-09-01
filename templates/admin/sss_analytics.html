@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">SSS Analytics</h1>
+
+  <form method="get" class="bg-white rounded border p-4 mb-4 flex items-end gap-3">
+    <div>
+      <label class="block text-sm text-slate-600 mb-1">Month</label>
+      <input type="month" name="month" value="{{ selected_month }}" class="border rounded px-3 py-2">
+    </div>
+    <button class="bg-slate-900 text-white px-4 py-2 rounded">Apply</button>
+  </form>
+
+  <div class="grid md:grid-cols-4 gap-3 mb-4">
+    <div class="bg-white rounded border p-4">
+      <div class="text-xs uppercase text-slate-500">Total Check-ins</div>
+      <div class="text-2xl font-semibold mt-1">{{ total_signals }}</div>
+    </div>
+    <div class="bg-white rounded border p-4">
+      <div class="text-xs uppercase text-slate-500">Good</div>
+      <div class="text-2xl font-semibold mt-1 text-emerald-600">{{ state_counts.good }}</div>
+    </div>
+    <div class="bg-white rounded border p-4">
+      <div class="text-xs uppercase text-slate-500">Okay</div>
+      <div class="text-2xl font-semibold mt-1 text-amber-600">{{ state_counts.okay }}</div>
+    </div>
+    <div class="bg-white rounded border p-4">
+      <div class="text-xs uppercase text-slate-500">Struggling</div>
+      <div class="text-2xl font-semibold mt-1 text-red-600">{{ state_counts.struggling }}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded border p-4 mb-4">
+    <h2 class="font-semibold mb-3">Class-wise Distribution</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2 pr-4">Class</th>
+            <th class="py-2 pr-4">Good</th>
+            <th class="py-2 pr-4">Okay</th>
+            <th class="py-2 pr-4">Struggling</th>
+            <th class="py-2 pr-4">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in class_summary %}
+            <tr class="border-b">
+              <td class="py-2 pr-4">{{ row.class_label }}</td>
+              <td class="py-2 pr-4 text-emerald-700">{{ row.good }}</td>
+              <td class="py-2 pr-4 text-amber-700">{{ row.okay }}</td>
+              <td class="py-2 pr-4 text-red-700">{{ row.struggling }}</td>
+              <td class="py-2 pr-4">{{ row.total }}</td>
+            </tr>
+          {% else %}
+            <tr><td class="py-3 text-slate-500" colspan="5">No data for selected month.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-white rounded border p-4">
+    <h2 class="font-semibold mb-3">Priority Follow-up (2+ day struggle streak)</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2 pr-4">Student</th>
+            <th class="py-2 pr-4">Class</th>
+            <th class="py-2 pr-4">Streak Days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in high_risk %}
+            <tr class="border-b">
+              <td class="py-2 pr-4">{{ row.student_name }}</td>
+              <td class="py-2 pr-4">{{ row.class_label }}</td>
+              <td class="py-2 pr-4 text-red-700 font-semibold">{{ row.streak }}</td>
+            </tr>
+          {% else %}
+            <tr><td class="py-3 text-slate-500" colspan="3">No active high-risk streaks in last 7 days.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+

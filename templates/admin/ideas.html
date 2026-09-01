@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Idea Submissions</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200">
+          <th class="py-2 pr-3 border-r border-slate-200">Student</th>
+          <th class="pr-3 border-r border-slate-200">Title</th>
+          <th class="pr-3 border-r border-slate-200">Category</th>
+          <th class="pr-3 border-r border-slate-200">Description</th>
+          <th class="pr-3 border-r border-slate-200">Status</th>
+          <th class="pr-3 border-r border-slate-200">Featured</th>
+          <th class="pr-3 border-r border-slate-200">Attachment</th>
+          <th class="pr-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for idea in items %}
+          <tr class="border-b border-slate-200 align-top">
+            <td class="py-3 pr-3 border-r border-slate-200">{{ idea.student.full_name if idea.student else "-" }}</td>
+            <td class="py-3 pr-3 border-r border-slate-200">{{ idea.title }}</td>
+            <td class="py-3 pr-3 border-r border-slate-200">{{ idea.category }}</td>
+            <td class="py-3 pr-3 border-r border-slate-200">
+              <div class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{{ idea.description }}</div>
+            </td>
+            <td class="pr-3 border-r border-slate-200">{{ idea.status }}</td>
+            <td class="pr-3 border-r border-slate-200">{{ "Yes" if idea.is_featured else "No" }}</td>
+            <td class="pr-3 border-r border-slate-200">
+              {% if idea.attachment_path %}
+                <a class="text-blue-600" href="/{{ idea.attachment_path }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="py-3">
+              <form method="post" class="space-y-2">
+                <input type="hidden" name="idea_id" value="{{ idea.id }}">
+                <input name="review_notes" class="border rounded px-2 py-1 w-56" placeholder="Review notes">
+                <div class="flex gap-2">
+                  <button class="bg-emerald-600 text-white px-3 py-1 rounded" type="submit" name="action" value="approve">Approve</button>
+                  <button class="bg-amber-600 text-white px-3 py-1 rounded" type="submit" name="action" value="needs_changes">Needs Changes</button>
+                  <button class="bg-red-600 text-white px-3 py-1 rounded" type="submit" name="action" value="reject">Reject</button>
+                </div>
+                <div class="flex gap-2">
+                  {% if idea.is_featured %}
+                    <button class="bg-slate-800 text-white px-3 py-1 rounded" type="submit" name="action" value="unfeature">Unfeature</button>
+                  {% else %}
+                    <button class="bg-slate-800 text-white px-3 py-1 rounded" type="submit" name="action" value="feature">Feature</button>
+                  {% endif %}
+                </div>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="7">No ideas submitted yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

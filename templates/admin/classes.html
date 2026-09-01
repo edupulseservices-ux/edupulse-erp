@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Classes</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Class</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Select Class</option>
+          <option value="KG">KG</option>
+          <option value="Prep">Prep</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        </select>
+        <select name="section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="E">E</option>
+          <option value="F">F</option>
+          <option value="G">G</option>
+          <option value="H">H</option>
+        </select>
+      </div>
+      <select name="wing_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Wing</option>
+        {% for wing in wings %}
+          <option value="{{ wing.id }}">{{ wing.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="academic_year_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Academic Year</option>
+        {% for year in years %}
+          <option value="{{ year.id }}">{{ year.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Classes</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Class</th>
+            <th>Wing</th>
+            <th>Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in classes %}
+            <tr class="border-b">
+              <td class="py-2">{{ item.name }}-{{ item.section }}</td>
+              <td>{{ item.wing.name }}</td>
+              <td>{{ item.academic_year.name }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

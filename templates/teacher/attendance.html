@@ -1,0 +1,119 @@
+{% extends "teacher/base.html" %}
+{% block title %}Attendance | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Attendance</h1>
+  <div class="mb-4 flex justify-end"><form method="post" onsubmit="return confirm('Mark today as a school holiday? Attendance will be disabled for everyone.');"><input type="hidden" name="class_id" value="{{ selected_class_id or '' }}"><input type="hidden" name="date" value="{{ selected_date }}"><button name="action" value="holiday" type="submit" {% if holiday or selected_date != today.isoformat() %}disabled{% endif %} class="border border-red-700 px-4 py-2 text-sm font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-40">{% if holiday %}School Holiday{% else %}Mark Holiday{% endif %}</button></form></div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="get" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Select Class & Date</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="att_class_name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="att_class_section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+        </select>
+      </div>
+      <input type="hidden" name="class_id" id="att_class_id" value="{{ selected_class_id or '' }}">
+      <input name="date" type="date" value="{{ selected_date }}" class="w-full border rounded px-3 py-2" required>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Load Students</button>
+      {% if selected_class_id %}
+        <a class="inline-block text-blue-700 text-sm" href="/teacher/attendance/export?class_id={{ selected_class_id }}&date={{ selected_date }}">Download Report (CSV)</a>
+      {% endif %}
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Recent Attendance</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Class</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent %}
+            <tr class="border-b">
+              <td class="py-2">{{ row.attendance_class.name }}-{{ row.attendance_class.section }}</td>
+              <td>{{ row.date }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if holiday %}
+    <div class="mt-6 border border-red-200 bg-red-50 p-5 text-red-800"><strong>School holiday</strong><p class="mt-1 text-sm">No attendance is counted for anyone on this date.</p></div>
+  {% elif students|length > 0 %}
+    <form method="post" class="bg-white p-4 rounded border mt-6">
+      <h2 class="font-semibold mb-2">Mark Attendance (Today Only)</h2>
+      <input type="hidden" name="class_id" id="att_form_class_id" value="{{ selected_class_id }}">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Student</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr class="border-b">
+              <td class="py-2">{{ s.full_name }}</td>
+              <td>
+                <select name="status_{{ s.id }}" class="border rounded px-2 py-1">
+                  {% set current_status = status_map.get(s.id, 'absent') %}
+                  {% for value,label in [('absent','Absent'),('present','Present'),('late','Late'),('half_day','Half-day'),('leave','Leave')] %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded mt-3" type="submit">Save Attendance</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  const attClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const classNameEl = document.getElementById("att_class_name");
+  const classSectionEl = document.getElementById("att_class_section");
+  const classIdEl = document.getElementById("att_class_id");
+  const classIdFormEl = document.getElementById("att_form_class_id");
+  const selectedClassId = {{ selected_class_id or "null" }};
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections() {
+    classSectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateClassId() {
+    const name = classNameEl.value;
+    const section = classSectionEl.value;
+    const match = attClassData.find(c => c.name === name && c.section === section);
+    const idValue = match ? match.id : "";
+    classIdEl.value = idValue;
+    if (classIdFormEl) classIdFormEl.value = idValue;
+  }
+  classNameEl.addEventListener("change", updateClassId);
+  classSectionEl.addEventListener("change", updateClassId);
+
+  fillSections();
+  if (selectedClassId) {
+    const sel = attClassData.find(c => c.id === selectedClassId);
+    if (sel) {
+      classNameEl.value = sel.name;
+      fillSections();
+      classSectionEl.value = sel.section;
+      updateClassId();
+    }
+  }
+</script>
+{% endblock %}

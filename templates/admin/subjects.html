@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Subjects</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Subject</h2>
+      <input name="name" class="w-full border rounded px-3 py-2" placeholder="Subject name" required>
+      <input name="code" class="w-full border rounded px-3 py-2" placeholder="Code (optional)">
+      <select name="wing_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Wing</option>
+        {% for wing in wings %}
+          <option value="{{ wing.id }}">{{ wing.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="academic_year_id" class="w-full border rounded px-3 py-2">
+        <option value="">Academic Year (optional)</option>
+        {% for year in years %}
+          <option value="{{ year.id }}">{{ year.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Existing Subjects</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Code</th>
+            <th>Wing</th>
+            <th>Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subject in subjects %}
+            <tr class="border-b">
+              <td class="py-2">{{ subject.name }}</td>
+              <td>{{ subject.code or "-" }}</td>
+              <td>{{ subject.wing.name }}</td>
+              <td>{{ subject.academic_year.name if subject.academic_year else "-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

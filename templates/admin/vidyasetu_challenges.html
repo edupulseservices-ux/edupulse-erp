@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Vidyasetu Weekly Challenges</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" class="bg-white p-4 rounded border space-y-3">
+      <input type="hidden" name="action" value="create">
+      <h2 class="font-semibold">Create Challenge</h2>
+      <select name="class_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select class-section</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}">{{ c.name }}-{{ c.section }}</option>
+        {% endfor %}
+      </select>
+      <input name="title" class="w-full border rounded px-3 py-2" placeholder="Challenge title" required>
+      <textarea name="prompt" class="w-full border rounded px-3 py-2" rows="5" placeholder="Problem statement / challenge prompt" required></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Week Start</label>
+          <input type="date" name="week_start" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Week End</label>
+          <input type="date" name="week_end" class="w-full border rounded px-3 py-2" required>
+        </div>
+      </div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Publish</button>
+    </form>
+
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Challenge List</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Challenge</th>
+            <th>Class</th>
+            <th>Week</th>
+            <th>Status</th>
+            <th>Submissions</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in challenges %}
+            <tr class="border-b align-top">
+              <td class="py-2">
+                <div class="font-semibold">{{ ch.title }}</div>
+                <div class="text-xs text-slate-500 whitespace-pre-line">{{ ch.prompt | truncate(120, True) }}</div>
+              </td>
+              <td>{{ ch.challenge_class.name }}-{{ ch.challenge_class.section }}</td>
+              <td>{{ ch.week_start }} to {{ ch.week_end }}</td>
+              <td>{{ ch.status }}</td>
+              <td>{{ submission_counts.get(ch.id, 0) }}</td>
+              <td>
+                {% if ch.status == "active" %}
+                  <form method="post">
+                    <input type="hidden" name="action" value="close">
+                    <input type="hidden" name="challenge_id" value="{{ ch.id }}">
+                    <button class="bg-amber-600 text-white px-3 py-1 rounded" type="submit">Close</button>
+                  </form>
+                {% else %}
+                  <span class="text-slate-400">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          {% if challenges|length == 0 %}
+            <tr><td class="py-2 text-slate-500" colspan="6">No challenges yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

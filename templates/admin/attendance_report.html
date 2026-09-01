@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Attendance Report</h1>
+  <form method="get" class="bg-white p-4 rounded border mb-4 grid grid-cols-1 md:grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 gap-2">
+      <select id="att_rep_class_name" class="border rounded px-3 py-2">
+        <option value="">Class</option>
+        {% for name in classes|map(attribute='name')|unique|list %}
+          <option value="{{ name }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+      <select id="att_rep_class_section" class="border rounded px-3 py-2">
+        <option value="">Section</option>
+      </select>
+      <input type="hidden" name="class_id" id="att_rep_class_id" value="{{ selected_class_id or '' }}">
+    </div>
+    <input type="number" name="month" min="1" max="12" value="{{ month }}" class="border rounded px-3 py-2">
+    <input type="number" name="year" value="{{ year }}" class="border rounded px-3 py-2">
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Apply</button>
+  </form>
+
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Class</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Late</th>
+          <th>Half-day</th>
+          <th>Leave</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.student.full_name }}</td>
+            <td>{{ row.class.name }}-{{ row.class.section }}</td>
+            <td>{{ row.present }}</td>
+            <td>{{ row.absent }}</td>
+            <td>{{ row.late }}</td>
+            <td>{{ row.half_day }}</td>
+            <td>{{ row.leave }}</td>
+          </tr>
+        {% endfor %}
+        {% if rows|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="7">No attendance records for selected period.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const attRepClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const nameEl = document.getElementById("att_rep_class_name");
+  const sectionEl = document.getElementById("att_rep_class_section");
+  const idEl = document.getElementById("att_rep_class_id");
+  const selectedId = {{ selected_class_id or "null" }};
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections() {
+    sectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateId() {
+    const match = attRepClassData.find(c => c.name === nameEl.value && c.section === sectionEl.value);
+    idEl.value = match ? match.id : "";
+  }
+  nameEl.addEventListener("change", updateId);
+  sectionEl.addEventListener("change", updateId);
+
+  fillSections();
+  if (selectedId) {
+    const sel = attRepClassData.find(c => c.id === selectedId);
+    if (sel) {
+      nameEl.value = sel.name;
+      fillSections();
+      sectionEl.value = sel.section;
+      updateId();
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "teacher/base.html" %}
+{% block title %}Homework | Teacher{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Homework</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Assign Homework</h2>
+      <input name="title" class="w-full border rounded px-3 py-2" placeholder="Title" required>
+      <textarea name="description" class="w-full border rounded px-3 py-2" placeholder="Description"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="hw_class_name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="hw_class_section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+        </select>
+      </div>
+      <input type="hidden" name="class_id" id="hw_class_id">
+      <select name="subject_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Subject</option>
+        {% for item in subjects %}
+          <option value="{{ item.id }}">{{ item.name }}</option>
+        {% endfor %}
+      </select>
+      <input name="due_date" type="date" class="w-full border rounded px-3 py-2">
+      <div>
+        <label class="text-sm text-slate-600">Attachment (PDF / Image / Doc)</label>
+        <input name="attachment" type="file" class="w-full border rounded px-3 py-2">
+      </div>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Assign</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Recent Homework</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Title</th>
+            <th>Class</th>
+            <th>Due</th>
+            <th>Attachment</th>
+            <th>Submissions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in items %}
+            <tr class="border-b">
+              <td class="py-2">{{ row.title }}</td>
+              <td>{{ row.homework_class.name }}-{{ row.homework_class.section }}</td>
+              <td>{{ row.due_date or "-" }}</td>
+              <td>
+                {% if row.attachment_path %}
+                  <a class="text-blue-600" href="/{{ row.attachment_path }}" target="_blank">View</a>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>
+                <a class="text-blue-600" href="/teacher/homework/{{ row.id }}/submissions">Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const hwClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const hwClassName = document.getElementById("hw_class_name");
+  const hwClassSection = document.getElementById("hw_class_section");
+  const hwClassId = document.getElementById("hw_class_id");
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillHwSections() {
+    hwClassSection.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateHwClassId() {
+    const name = hwClassName.value;
+    const section = hwClassSection.value;
+    const match = hwClassData.find(c => c.name === name && c.section === section);
+    hwClassId.value = match ? match.id : "";
+  }
+  hwClassName.addEventListener("change", updateHwClassId);
+  hwClassSection.addEventListener("change", updateHwClassId);
+  fillHwSections();
+</script>
+{% endblock %}

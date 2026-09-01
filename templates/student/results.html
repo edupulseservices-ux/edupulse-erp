@@ -1,0 +1,47 @@
+{% extends "student/base.html" %}
+{% block title %}Results | Student{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Results</h1>
+  <form method="get" class="bg-white p-4 rounded border mb-4 grid grid-cols-1 md:grid-cols-3 gap-2">
+    <select name="year_id" class="border rounded px-3 py-2">
+      <option value="">All Academic Years</option>
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if selected_year_id == y.id %}selected{% endif %}>{{ y.name }}</option>
+      {% endfor %}
+    </select>
+    <input name="exam" class="border rounded px-3 py-2" placeholder="Exam name (e.g. Half Yearly)" value="{{ exam }}">
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Filter</button>
+  </form>
+
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Subject</th>
+          <th>Exam</th>
+          <th>Marks</th>
+          <th>Grade</th>
+          <th>Remarks</th>
+          <th>Entered By</th>
+          <th>Last Edited By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.subject.name }}</td>
+            <td>{{ row.exam_name }}</td>
+            <td>{{ row.marks_obtained }}/{{ row.max_marks }}</td>
+            <td>{{ row.grade or "-" }}</td>
+            <td>{{ row.remarks or "-" }}</td>
+            <td>{{ row.creator.full_name if row.creator else "-" }}</td>
+            <td>{{ row.updater.full_name if row.updater else "-" }}</td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="7">No results found.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

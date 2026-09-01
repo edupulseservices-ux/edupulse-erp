@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Student Signup Approvals</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Email</th>
+          <th>Assign Class</th>
+          <th>Assign Year</th>
+          <th>Admission No</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in pending %}
+          <tr class="border-b">
+            <td class="py-2">{{ app.user.full_name }}</td>
+            <td>{{ app.user.email }}</td>
+            <td>
+              <form method="post" action="/admin/student-approvals/{{ app.id }}/approve" class="flex gap-2 items-center">
+                <div class="grid grid-cols-2 gap-2">
+                  <select class="border rounded px-2 py-1 app-class-name" data-app="{{ app.id }}" required>
+                    <option value="">Class</option>
+                    {% for name in classes|map(attribute='name')|unique|list %}
+                      <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                  </select>
+                  <select class="border rounded px-2 py-1 app-class-section" data-app="{{ app.id }}" required>
+                    <option value="">Section</option>
+                  </select>
+                  <input type="hidden" name="class_id" class="app-class-id" data-app="{{ app.id }}" value="{{ app.desired_class_id or '' }}">
+                </div>
+            </td>
+            <td>
+                <select name="academic_year_id" class="border rounded px-2 py-1" required>
+                  <option value="">Year</option>
+                  {% for item in years %}
+                    <option value="{{ item.id }}" {% if current_year_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+                  {% endfor %}
+                </select>
+            </td>
+            <td>
+                <input name="admission_no" class="border rounded px-2 py-1" placeholder="Auto if blank">
+            </td>
+            <td class="flex gap-2 py-2">
+                <button class="bg-emerald-600 text-white px-3 py-1 rounded" type="submit">Approve</button>
+              </form>
+              <form method="post" action="/admin/student-approvals/{{ app.id }}/reject">
+                <button class="bg-red-600 text-white px-3 py-1 rounded" type="submit">Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if pending|length == 0 %}
+      <div class="text-slate-500 text-sm mt-4">No pending student signups.</div>
+    {% endif %}
+    {% if classes|length == 0 or years|length == 0 %}
+      <div class="text-amber-600 text-sm mt-2">Create Classes and Academic Years first to approve students.</div>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const appClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSectionsFor(appId) {
+    const nameEl = document.querySelector(`.app-class-name[data-app="${appId}"]`);
+    const sectionEl = document.querySelector(`.app-class-section[data-app="${appId}"]`);
+    if (!nameEl || !sectionEl) return;
+    sectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateClassIdFor(appId) {
+    const nameEl = document.querySelector(`.app-class-name[data-app="${appId}"]`);
+    const sectionEl = document.querySelector(`.app-class-section[data-app="${appId}"]`);
+    const idEl = document.querySelector(`.app-class-id[data-app="${appId}"]`);
+    if (!nameEl || !sectionEl || !idEl) return;
+    const match = appClassData.find(c => c.name === nameEl.value && c.section === sectionEl.value);
+    idEl.value = match ? match.id : "";
+  }
+
+  document.querySelectorAll(".app-class-name").forEach(el => {
+    el.addEventListener("change", () => {
+      fillSectionsFor(el.dataset.app);
+      updateClassIdFor(el.dataset.app);
+    });
+  });
+  document.querySelectorAll(".app-class-section").forEach(el => {
+    el.addEventListener("change", () => updateClassIdFor(el.dataset.app));
+  });
+
+  document.querySelectorAll(".app-class-id").forEach(idEl => {
+    const appId = idEl.dataset.app;
+    const selectedId = parseInt(idEl.value, 10);
+    if (!selectedId) return;
+    const sel = appClassData.find(c => c.id === selectedId);
+    if (!sel) return;
+    const nameEl = document.querySelector(`.app-class-name[data-app="${appId}"]`);
+    const sectionEl = document.querySelector(`.app-class-section[data-app="${appId}"]`);
+    if (nameEl) {
+      nameEl.value = sel.name;
+      fillSectionsFor(appId);
+    }
+    if (sectionEl) {
+      sectionEl.value = sel.section;
+      updateClassIdFor(appId);
+    }
+  });
+
+  document.querySelectorAll(".app-class-name").forEach(el => {
+    fillSectionsFor(el.dataset.app);
+  });
+</script>
+{% endblock %}

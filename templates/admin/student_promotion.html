@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Student Promotion</h1>
+  <form method="post" action="/admin/student-promotion/auto" class="mb-4">
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Auto Promote (Current Year -> Next Year)</button>
+  </form>
+  <form method="post" action="/admin/bulk-promote-class" class="mb-4 flex gap-2">
+    <div class="grid grid-cols-2 gap-2">
+      <select id="bulk_class_name" class="border rounded px-3 py-2">
+        <option value="">Class</option>
+        {% for name in class_names_current %}
+          <option value="{{ name }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+      <select id="bulk_class_section" class="border rounded px-3 py-2">
+        <option value="">Section</option>
+      </select>
+      <input type="hidden" name="class_id" id="bulk_class_id">
+    </div>
+    <button class="bg-slate-800 text-white px-4 py-2 rounded" type="submit">Promote Selected Class</button>
+  </form>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Student</th>
+          <th>Class</th>
+          <th>Year</th>
+          <th>Next Class</th>
+          <th>Year Mapping</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+          <tr class="border-b">
+            <td class="py-2">{{ student.full_name }}</td>
+            <td>{{ student.student_class.name }}-{{ student.student_class.section }}</td>
+            <td>{{ student.academic_year.name }}</td>
+            <td>
+              <form method="post" action="/admin/student-promotion">
+                <input type="hidden" name="student_id" value="{{ student.id }}">
+                <div class="grid grid-cols-2 gap-2">
+                  <select class="border rounded px-2 py-1 prom-class-name" data-student="{{ student.id }}">
+                    <option value="">Class</option>
+                    {% for name in class_names_next %}
+                      <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                  </select>
+                  <select class="border rounded px-2 py-1 prom-class-section" data-student="{{ student.id }}">
+                    <option value="">Section</option>
+                  </select>
+                  <input type="hidden" name="class_id" class="prom-class-id" data-student="{{ student.id }}">
+                </div>
+            </td>
+            <td><span class="text-xs text-slate-500">Auto from selected class</span></td>
+            <td class="flex gap-2 py-2">
+                <button class="bg-emerald-600 text-white px-3 py-1 rounded" type="submit" name="action" value="promote">Promote</button>
+                <button class="bg-indigo-600 text-white px-3 py-1 rounded" type="submit" name="action" value="demote">Demote</button>
+                <button class="bg-amber-600 text-white px-3 py-1 rounded" type="submit" name="action" value="fail">Fail</button>
+                <button class="bg-slate-800 text-white px-3 py-1 rounded" type="submit" name="action" value="alumni">Alumni</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const promoClassData = [
+    {% for c in classes_next %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const promoBulkClassData = [
+    {% for c in classes_current %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections(sectionEl) {
+    sectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateClassId(nameEl, sectionEl, idEl) {
+    const match = promoClassData.find(c => c.name === nameEl.value && c.section === sectionEl.value);
+    idEl.value = match ? match.id : "";
+  }
+
+  const bulkName = document.getElementById("bulk_class_name");
+  const bulkSection = document.getElementById("bulk_class_section");
+  const bulkId = document.getElementById("bulk_class_id");
+  function updateBulkClassId() {
+    const match = promoBulkClassData.find(c => c.name === bulkName.value && c.section === bulkSection.value);
+    bulkId.value = match ? match.id : "";
+  }
+  bulkName.addEventListener("change", () => { fillSections(bulkSection); updateBulkClassId(); });
+  bulkSection.addEventListener("change", updateBulkClassId);
+  fillSections(bulkSection);
+
+  document.querySelectorAll(".prom-class-name").forEach(el => {
+    el.addEventListener("change", () => {
+      const studentId = el.dataset.student;
+      const sectionEl = document.querySelector(`.prom-class-section[data-student="${studentId}"]`);
+      const idEl = document.querySelector(`.prom-class-id[data-student="${studentId}"]`);
+      fillSections(sectionEl);
+      updateClassId(el, sectionEl, idEl);
+    });
+  });
+  document.querySelectorAll(".prom-class-section").forEach(el => {
+    el.addEventListener("change", () => {
+      const studentId = el.dataset.student;
+      const nameEl = document.querySelector(`.prom-class-name[data-student="${studentId}"]`);
+      const idEl = document.querySelector(`.prom-class-id[data-student="${studentId}"]`);
+      updateClassId(nameEl, el, idEl);
+    });
+  });
+
+  document.querySelectorAll(".prom-class-section").forEach(el => {
+    fillSections(el);
+  });
+</script>
+{% endblock %}

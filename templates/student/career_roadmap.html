@@ -1,0 +1,49 @@
+{% extends "student/base.html" %}
+{% block title %}Career Roadmap | Student{% endblock %}
+{% block content %}
+  <div class="bg-white rounded border p-5 mb-4">
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-semibold">{{ career.title }}</h1>
+      <a href="/student/career-counseling" class="text-blue-600 text-sm">Back to Counseling</a>
+    </div>
+    <p class="text-sm text-slate-600 mt-1">Roadmap + concrete action plan (Google + mentor style).</p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-4">
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">Roadmap</h2>
+      <ol class="list-decimal ml-5 text-sm space-y-2">
+        {% for step in career.roadmap %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="bg-white rounded border p-5">
+      <h2 class="font-semibold mb-3">Must Do</h2>
+      <ul class="list-disc ml-5 text-sm space-y-2">
+        {% for item in career.must_do %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="font-semibold mt-5 mb-3">Recommended Streams</h2>
+      <ul class="list-disc ml-5 text-sm space-y-1">
+        {% for stream in career.streams %}
+          <li>{{ stream }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="bg-white rounded border p-5 mt-4">
+    <h2 class="font-semibold mb-3">Google + Mentor Plan (This Week)</h2>
+    <p class="text-sm text-slate-600 mb-3">Search these topics, collect notes, then discuss with a teacher/mentor.</p>
+    <ul class="list-disc ml-5 text-sm space-y-2">
+      {% for query in career.search_plan %}
+        <li>{{ query }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}
+

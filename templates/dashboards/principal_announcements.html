@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block content %}
+<html lang="en">
+  <div class="hidden"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Principal Announcements</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  </head></div><div>
+    <main class="max-w-5xl mx-auto p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Principal Announcements</h1>
+        <a href="/principal" class="text-blue-700 text-sm">Back to Dashboard</a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2">
+            {% for category, message in messages %}
+              <div class="px-4 py-2 rounded text-sm {% if category == 'error' %}bg-red-100 text-red-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <section class="bg-white border rounded p-4">
+        <h2 class="font-semibold mb-3">Publish School-wide Announcement</h2>
+        <form method="post" class="space-y-3">
+          <input name="subject" class="w-full border rounded px-3 py-2" placeholder="Subject" required>
+          <textarea name="body" class="w-full border rounded px-3 py-2" rows="5" placeholder="Write the announcement..." required></textarea>
+          <button class="bg-slate-900 text-white px-4 py-2 rounded">Publish</button>
+        </form>
+      </section>
+
+      <section class="bg-white border rounded p-4">
+        <h2 class="font-semibold mb-3">Recent Broadcasts</h2>
+        <div class="space-y-3">
+          {% for msg in items %}
+            <div class="border rounded p-3">
+              <div class="font-semibold">{{ msg.subject }}</div>
+              <div class="text-xs text-slate-500">{{ msg.created_at }}</div>
+              <div class="text-sm mt-2 whitespace-pre-line">{{ msg.body }}</div>
+            </div>
+          {% else %}
+            <div class="text-sm text-slate-500">No broadcasts yet.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </main></div>{% endblock %}

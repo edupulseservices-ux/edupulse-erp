@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% block content %}
+<html lang="en">
+  <div class="hidden"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Principal Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  </head></div><div>
+    <main class="max-w-6xl mx-auto p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Institution Analytics</h1>
+        <a href="/principal" class="text-blue-700 text-sm">Back to Dashboard</a>
+      </div>
+
+      <section class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white border rounded p-4">
+          <div class="text-xs text-slate-500">Monthly Attendance (Present)</div>
+          <div class="text-3xl font-semibold mt-1">{{ attendance_pct }}%</div>
+        </div>
+        <div class="bg-white border rounded p-4">
+          <div class="text-xs text-slate-500">Active Students</div>
+          <div class="text-3xl font-semibold mt-1">{{ active_students }}</div>
+        </div>
+        <div class="bg-white border rounded p-4">
+          <div class="text-xs text-slate-500">Alumni</div>
+          <div class="text-3xl font-semibold mt-1">{{ alumni_count }}</div>
+        </div>
+      </section>
+
+      <section class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white border rounded p-4">
+          <h2 class="font-semibold mb-2">Attendance Breakdown</h2>
+          <div class="text-sm space-y-1">
+            <div>Present: <span class="font-semibold">{{ attendance_map.get('present', 0) }}</span></div>
+            <div>Absent: <span class="font-semibold">{{ attendance_map.get('absent', 0) }}</span></div>
+            <div>Late: <span class="font-semibold">{{ attendance_map.get('late', 0) }}</span></div>
+            <div>Half-day: <span class="font-semibold">{{ attendance_map.get('half_day', 0) }}</span></div>
+            <div>Leave: <span class="font-semibold">{{ attendance_map.get('leave', 0) }}</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white border rounded p-4">
+          <h2 class="font-semibold mb-2">Student State Signal (Month)</h2>
+          <div class="text-sm space-y-1">
+            <div>Good: <span class="font-semibold text-emerald-700">{{ sss_map.get('good', 0) }}</span></div>
+            <div>Okay: <span class="font-semibold text-amber-700">{{ sss_map.get('okay', 0) }}</span></div>
+            <div>Struggling: <span class="font-semibold text-red-700">{{ sss_map.get('struggling', 0) }}</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white border rounded p-4">
+          <h2 class="font-semibold mb-2">Competitions</h2>
+          <div class="text-sm space-y-1">
+            <div>Open competitions: <span class="font-semibold">{{ active_competitions }}</span></div>
+            <div>Results published: <span class="font-semibold">{{ published_competitions }}</span></div>
+          </div>
+        </div>
+      </section>
+    </main></div>{% endblock %}

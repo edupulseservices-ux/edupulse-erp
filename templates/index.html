@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_pwa.html" %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduPulse | DPS Varanasi</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", sans-serif; background: #f5f5f5; color: #222; }
+    header {
+      background: linear-gradient(to right, #0f3d3e, #145a32);
+      padding: 20px 40px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header img { height: 60px; }
+    nav a {
+      margin-left: 30px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .hero {
+      background: url("https://www.dpsvaranasi.com/uploads/homepage/slider/banner3_U9a1699450060.png") no-repeat center center/cover;
+      height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+    }
+    .hero h1 {
+      font-size: 3rem;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      border-radius: 12px;
+    }
+    .section {
+      padding: 60px 40px;
+      text-align: center;
+    }
+    .section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+    .gallery {
+      position: relative;
+      width: 90%;
+      margin: 40px auto;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .slides {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+    .slides img {
+      width: 100%;
+      height: 500px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border-radius: 12px;
+    }
+    @media (max-width: 768px) {
+      .slides img { height: 250px; }
+    }
+    .nav-btns {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+    }
+    .nav-btns button {
+      background: rgba(0, 0, 0, 0.4);
+      border: none;
+      color: white;
+      font-size: 2rem;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .content-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+    }
+    .content-block { max-width: 500px; }
+    .content-block img { width: 100%; border-radius: 10px; }
+    footer {
+      background: #0f3d3e;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="{{ url_for('static', filename='favicon.png') }}" alt="EduPulse Logo">
+    <nav>
+      <a href="#about">About</a>
+      <a href="/signup">Signup</a>
+      <a href="/login">Login</a>
+      <a href="#events">Events</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Welcome to EduPulse - DPS Varanasi's Smart School Hub</h1>
+  </section>
+
+  <section class="section" id="about">
+    <h2>About EduPulse</h2>
+    <p>EduPulse is a modern school communication platform designed to keep students, parents, teachers, and administrators connected with real-time updates, announcements, and event info - all in one place.</p>
+  </section>
+
+  <div class="gallery">
+    <div class="slides" id="slides">
+      <img src="{{ url_for('static', filename='school1.jpeg') }}" alt="School 1">
+      <img src="https://www.dpsvaranasi.com/uploads/homepage/slider/banner_pm_mma1699450118.png" alt="School 2">
+      <img src="https://www.dpsvaranasi.com/uploads/homepage/slider/Ayushman_1920x926px-(1)_dXB1714035053.jpg" alt="School 3">
+      <img src="https://www.dpsvaranasi.com/uploads/homepage/slider/qqq6_UHi1763536844.jpg" alt="School 4">
+      <img src="https://www.dpsvaranasi.com/uploads/homepage/slider/Web-Page_5To1730868291.jpg" alt="School 5">
+    </div>
+    <div class="nav-btns">
+      <button onclick="prevSlide()">&#10094;</button>
+      <button onclick="nextSlide()">&#10095;</button>
+    </div>
+  </div>
+
+  <section class="section" id="like">
+    <h2>Life at DPS</h2>
+    <div class="content-row">
+      <div class="content-block">
+        <img src="https://www.dpsvaranasi.com/uploads/homepage/sec4_1_7tQ1703762218.png" alt="Academics">
+        <p><strong>Academics:</strong> Nurturing minds with excellence in education and beyond.</p>
+      </div>
+      <div class="content-block">
+        <img src="https://www.dpsvaranasi.com/uploads/homepage/sec4_3_1nx1703762218.png" alt="Events">
+        <p><strong>Events & Functions:</strong> We have fifty plus extracurricular activities, to nurture mind with excellence in extra activities.</p>
+      </div>
+      <div class="content-block">
+        <img src="https://www.dpsvaranasi.com/uploads/homepage/dps_img3_EaI1703762368.png" alt="Innovation">
+        <p><strong>Innovation:</strong> Powered by young minds building real-world tech - like EduPulse itself.</p>
+      </div>
+    </div>
+  </section>
+  <section id="excellence" style="padding: 60px 20px; background: #f4fdf7; color: #0f3d3e; font-family: 'Segoe UI', sans-serif;">
+    <div style="max-width: 1200px; margin: auto;">
+      <h2 style="text-align: center; font-size: 2.4rem; margin-bottom: 10px; font-weight: bold;">Educational Excellence at Every Stage</h2>
+      <p style="text-align: center; font-size: 1.2rem; margin-bottom: 40px;">Discover Our Programs</p>
+      <div style="display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(20, 90, 50, 0.1);">
+          <img src="https://www.dpsvaranasi.com/uploads/programs/Untitled_AKP1701010686.png" alt="Aanandam" style="width: 100%; height: 180px; object-fit: cover;">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 10px;">Aanandam (Pre-Primary to Grade 2)</h3>
+            <p>Joyful, play-based learning building early literacy, numeracy, and creativity in the foundational years.</p>
+          </div>
+        </div>
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(20, 90, 50, 0.1);">
+          <img src="https://www.dpsvaranasi.com/uploads/programs/sec3_img2_o2O1701010846.png" alt="Jigyasa" style="width: 100%; height: 180px; object-fit: cover;">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 10px;">Jigyasa (Grades 3 to 5)</h3>
+            <p>Igniting curiosity and imagination while applying concepts to real-life with hands-on learning experiences.</p>
+          </div>
+        </div>
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(20, 90, 50, 0.1);">
+          <img src="https://www.dpsvaranasi.com/uploads/programs/sec3_img3_ln51701010901.png" alt="Chetna" style="width: 100%; height: 180px; object-fit: cover;">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 10px;">Chetna (Grades 6 to 8)</h3>
+            <p>Empowering students with interdisciplinary, collaborative, and experiential learning that fosters independence.</p>
+          </div>
+        </div>
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(20, 90, 50, 0.1);">
+          <img src="https://www.dpsvaranasi.com/uploads/programs/sec3_img4_HwH1701010950.png" alt="Samarpan" style="width: 100%; height: 180px; object-fit: cover;">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 10px;">Samarpan (Grades 9 to 10)</h3>
+            <p>Focusing on design thinking, leadership, social responsibility, and academic depth for holistic development.</p>
+          </div>
+        </div>
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(20, 90, 50, 0.1);">
+          <img src="https://www.dpsvaranasi.com/uploads/programs/sec3_img5_KVI1701010985.png" alt="Senior Secondary" style="width: 100%; height: 180px; object-fit: cover;">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 10px;">Senior Secondary (Grades 11 & 12)</h3>
+            <p>Advanced academic rigor, board preparation, and development of emotional and spiritual intelligence for future readiness.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="events">
+    <section style="padding: 60px 20px; background-color: #f9f9f9; text-align: center;">
+      <h2 style="font-size: 2.2rem; color: #0f3d3e; margin-bottom: 10px;">Vibrant Community Engagement</h2>
+      <p style="font-size: 1.1rem; color: #555; margin-bottom: 40px;">DPS Varanasi is more than a school; it's a thriving community where students, parents, and staff come together to celebrate learning, creativity, and achievement. Our calendar is filled with events that foster collaboration, showcase talent, and inspire excellence. From academic celebrations to cultural festivals, we ensure that our students are engaged in a rich tapestry of experiences.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; padding: 0 20px;">
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden;">
+          <img src="https://www.dpsvaranasi.com/uploads/events/img5_VZm1705487622.png" alt="Annual Sports Day" style="width: 100%; height: 180px; object-fit: cover;">
+          <h3 style="padding: 16px; font-size: 1.1rem; color: #145a32;">Vidyarambh</h3>
+        </div>
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden;">
+          <img src="https://www.dpsvaranasi.com/uploads/events/img6_oUE1705487669.png" alt="Science Exhibition" style="width: 100%; height: 180px; object-fit: cover;">
+          <h3 style="padding: 16px; font-size: 1.1rem; color: #145a32;">Pratisthapan and Sarahana</h3>
+        </div>
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden;">
+          <img src="https://www.dpsvaranasi.com/uploads/events/img8_JSR1705487697.png" alt="Cultural Fest" style="width: 100%; height: 180px; object-fit: cover;">
+          <h3 style="padding: 16px; font-size: 1.1rem; color: #145a32;">Srujan-Art Exhibition</h3>
+        </div>
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden;">
+          <img src="https://www.dpsvaranasi.com/uploads/events/img7_m0n1705487725.png" alt="Independence Day" style="width: 100%; height: 180px; object-fit: cover;">
+          <h3 style="padding: 16px; font-size: 1.1rem; color: #145a32;">VCLF</h3>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section id="alumni-logos" style="padding: 60px 20px; background-color: #fff; font-family: 'Segoe UI', sans-serif;">
+    <div style="max-width:1200px;margin:auto;overflow:hidden;">
+      <h2 style="text-align:center;color:#0f3d3e;margin-bottom:30px;font-size:2rem;">Alumni & Partners</h2>
+      <div class="logo-track">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo1_4hV1700553492.png" alt="Logo 1">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo2_EeW1700553501.png" alt="Logo 2">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo3_u881700553518.png" alt="Logo 3">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo4_0CV1700553532.png" alt="Logo 4">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo5_c8A1700553550.png" alt="Logo 5">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo1_kkd1700553577.png" alt="Logo 6">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo2_P2l1700553584.png" alt="Logo 7">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo3_5KL1700553594.png" alt="Logo 8">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo4_3ts1700553615.png" alt="Logo 9">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo5_1w31700553629.png" alt="Logo 10">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo1_opg1700553640.png" alt="Logo 11">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo2_2k31700553646.png" alt="Logo 12">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo3_znt1700553665.png" alt="Logo 13">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo4_Kf41700553676.png" alt="Logo 14">
+        <img src="https://www.dpsvaranasi.com/uploads/partner/logo5_CxV1700553683.png" alt="Logo 15">
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .logo-track {
+      display: flex;
+      width: calc(200px * 10);
+      animation: scrollLinear 10s linear infinite;
+    }
+    .logo-track img {
+      width: 200px;
+      height: auto;
+      margin-right: 40px;
+      object-fit: contain;
+    }
+    @keyframes scrollLinear {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(-200px * 5)); }
+    }
+  </style>
+
+  <footer>
+    &copy; 2025 EduPulse | Created by Aarush Giri | DPS Varanasi
+  </footer>
+
+  <script>
+    let current = 0;
+    const slides = document.getElementById("slides");
+    const images = slides.querySelectorAll("img");
+    function showSlide(index) {
+      if (index >= images.length) current = 0;
+      else if (index < 0) current = images.length - 1;
+      else current = index;
+      slides.style.transform = `translateX(-${current * 100}%)`;
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    setInterval(nextSlide, 4000);
+  </script>
+</body>
+</html>

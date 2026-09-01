@@ -1,0 +1,485 @@
+/* ============================================================================
+   EduPulse ERP - Blueprint Aesthetic CSS
+   CAD-style technical design with dimension markers and grid patterns
+   ============================================================================ */
+
+/* Blueprint Grid Background Enhancement */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Dimension Line Styles */
+.dimension-line {
+    position: absolute;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold) 48%, transparent 48%, transparent 52%, var(--gold) 52%, var(--gold) 100%);
+    height: 1px;
+}
+
+.dimension-line.vertical {
+    width: 1px;
+    height: auto;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold) 48%, transparent 48%, transparent 52%, var(--gold) 52%, var(--gold) 100%);
+}
+
+/* CAD-style Measurement Annotations */
+.measurement-annotation {
+    position: absolute;
+    font-size: 10px;
+    color: var(--gold);
+    font-weight: bold;
+    letter-spacing: 1px;
+    background: rgba(10, 31, 63, 0.9);
+    padding: 2px 6px;
+    border: 1px solid var(--gold);
+    white-space: nowrap;
+    z-index: 50;
+}
+
+/* Blueprint Frame Enhancements */
+.blueprint-frame::before,
+.blueprint-card::before,
+.blueprint-section::before,
+.blueprint-report::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.02) 0%, transparent 100%);
+    pointer-events: none;
+    border-radius: 2px;
+}
+
+/* Crosshair Markers at Corners */
+.blueprint-frame .frame-corner::after,
+.blueprint-card .card-corner::after,
+.blueprint-section .section-corner::after,
+.blueprint-report .report-corner::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+}
+
+/* Technical Grid Lines */
+.blueprint-section::after,
+.blueprint-frame::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        linear-gradient(0deg, transparent 24%, rgba(212, 175, 55, 0.02) 25%, rgba(212, 175, 55, 0.02) 26%, transparent 27%, transparent 74%, rgba(212, 175, 55, 0.02) 75%, rgba(212, 175, 55, 0.02) 76%, transparent 77%, transparent),
+        linear-gradient(90deg, transparent 24%, rgba(212, 175, 55, 0.02) 25%, rgba(212, 175, 55, 0.02) 26%, transparent 27%, transparent 74%, rgba(212, 175, 55, 0.02) 75%, rgba(212, 175, 55, 0.02) 76%, transparent 77%, transparent);
+    background-size: 100px 100px;
+    pointer-events: none;
+    border-radius: 2px;
+}
+
+/* Dimension Marker Styling */
+.dimension-marker::before,
+.dimension-marker::after,
+.dimension-marker-sm::before,
+.dimension-marker-sm::after {
+    content: '';
+    position: absolute;
+    background: var(--gold);
+}
+
+.dimension-marker::before {
+    width: 10px;
+    height: 1px;
+    top: -5px;
+    right: -5px;
+}
+
+.dimension-marker::after {
+    width: 1px;
+    height: 10px;
+    top: -10px;
+    right: 0;
+}
+
+/* Blueprint Title Block */
+.blueprint-title-block {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 200px;
+    border: 1px solid var(--gold);
+    background: rgba(10, 31, 63, 0.8);
+    padding: 8px;
+    font-size: 10px;
+    color: var(--gold);
+    line-height: 1.4;
+}
+
+.blueprint-title-block-line {
+    border-bottom: 1px solid var(--gold);
+    padding: 4px 0;
+    margin: 2px 0;
+}
+
+/* Revision Cloud */
+.revision-cloud {
+    position: relative;
+    display: inline-block;
+    padding: 4px 8px;
+    border: 1px dashed var(--gold);
+    border-radius: 50%;
+    font-size: 10px;
+    color: var(--gold);
+    background: rgba(212, 175, 55, 0.05);
+}
+
+/* Technical Callout */
+.technical-callout {
+    position: relative;
+    padding: 8px 12px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    font-size: 12px;
+    color: var(--gold);
+    margin: 8px 0;
+}
+
+.technical-callout::before {
+    content: '▶';
+    margin-right: 6px;
+    font-size: 8px;
+}
+
+/* Blueprint Section Header */
+.blueprint-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gold);
+}
+
+.blueprint-section-header::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.blueprint-section-header h3 {
+    margin: 0;
+    color: var(--gold);
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+/* Technical Data Display */
+.technical-data {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(212, 175, 55, 0.05);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+.technical-data-label {
+    color: var(--gold);
+    font-weight: bold;
+    text-align: right;
+}
+
+.technical-data-value {
+    color: var(--white);
+    font-family: 'Courier New', monospace;
+}
+
+/* Blueprint Tabs */
+.blueprint-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--gold);
+    gap: 2px;
+    margin-bottom: 16px;
+}
+
+.blueprint-tab {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-bottom: none;
+    color: var(--gold);
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.blueprint-tab:hover {
+    background: rgba(212, 175, 55, 0.1);
+}
+
+.blueprint-tab.active {
+    background: rgba(212, 175, 55, 0.2);
+    border-top-color: var(--gold-light);
+    border-left-color: var(--gold-light);
+    border-right-color: var(--gold-light);
+}
+
+/* Blueprint Divider */
+.blueprint-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold) 48%, transparent 48%, transparent 52%, var(--gold) 52%, var(--gold) 100%);
+    margin: 16px 0;
+}
+
+/* Blueprint Alert Box */
+.blueprint-alert {
+    padding: 12px;
+    border: 2px solid var(--gold);
+    background: rgba(212, 175, 55, 0.05);
+    border-radius: 2px;
+    margin: 12px 0;
+}
+
+.blueprint-alert.warning {
+    border-color: var(--warning);
+    background: rgba(255, 152, 0, 0.05);
+}
+
+.blueprint-alert.error {
+    border-color: var(--danger);
+    background: rgba(244, 67, 54, 0.05);
+}
+
+.blueprint-alert.success {
+    border-color: var(--success);
+    background: rgba(76, 175, 80, 0.05);
+}
+
+/* Blueprint Progress Bar */
+.blueprint-progress {
+    height: 16px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.blueprint-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    transition: width 0.3s ease;
+    position: relative;
+}
+
+.blueprint-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Blueprint Badge */
+.blueprint-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    background: rgba(212, 175, 55, 0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+}
+
+/* Blueprint Status Indicator */
+.blueprint-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    font-size: 12px;
+    color: var(--gold);
+}
+
+.blueprint-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Blueprint Tooltip */
+.blueprint-tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted var(--gold);
+    cursor: help;
+}
+
+.blueprint-tooltip .tooltip-text {
+    visibility: hidden;
+    width: 200px;
+    background: rgba(10, 31, 63, 0.95);
+    color: var(--gold);
+    text-align: center;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 8px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -100px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 11px;
+}
+
+.blueprint-tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Blueprint Code Block */
+.blueprint-code {
+    background: rgba(10, 31, 63, 0.8);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    overflow-x: auto;
+    line-height: 1.4;
+}
+
+/* Blueprint List */
+.blueprint-list {
+    list-style: none;
+    padding: 0;
+}
+
+.blueprint-list li {
+    padding: 8px 0;
+    padding-left: 20px;
+    position: relative;
+    color: var(--white);
+}
+
+.blueprint-list li::before {
+    content: '▶';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 8px;
+}
+
+/* Blueprint Checkbox */
+.blueprint-checkbox {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.blueprint-checkbox:hover {
+    background: rgba(212, 175, 55, 0.1);
+}
+
+.blueprint-checkbox:checked {
+    background: var(--gold);
+    position: relative;
+}
+
+.blueprint-checkbox:checked::after {
+    content: '✓';
+    position: absolute;
+    top: -2px;
+    left: 2px;
+    color: var(--primary-blue);
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* Responsive Blueprint */
+@media (max-width: 768px) {
+    .blueprint-title-block {
+        width: 150px;
+        font-size: 8px;
+    }
+
+    .technical-data {
+        grid-template-columns: 1fr;
+    }
+
+    .technical-data-label {
+        text-align: left;
+    }
+
+    .blueprint-tabs {
+        flex-wrap: wrap;
+    }
+
+    .blueprint-tooltip .tooltip-text {
+        width: 150px;
+        margin-left: -75px;
+    }
+}

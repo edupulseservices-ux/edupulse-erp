@@ -1,0 +1,63 @@
+{% extends "student/base.html" %}
+{% block title %}Homework | Student{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Homework</h1>
+  <div class="space-y-4">
+    {% for row in items %}
+      {% set sub = submission_map.get(row.id) %}
+      <div class="bg-white p-4 rounded border">
+        <div class="flex items-start justify-between gap-6">
+          <div>
+            <div class="text-lg font-semibold">{{ row.title }}</div>
+            <div class="text-sm text-slate-500">
+              {{ row.subject.name }} · Due: {{ row.due_date or "-" }}
+            </div>
+            {% if row.description %}
+              <p class="mt-2 text-sm text-slate-700">{{ row.description }}</p>
+            {% endif %}
+            {% if row.attachment_path %}
+              <div class="mt-2">
+                <a class="text-blue-600" href="/{{ row.attachment_path }}" target="_blank">View Attachment</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="text-sm">
+            {% if sub %}
+              <div class="font-semibold">Status: {{ sub.status }}</div>
+              <div>Submitted: {{ sub.submitted_at }}</div>
+              <div>Late: {% if sub.is_late %}Yes{% else %}No{% endif %}</div>
+              <div>Grade: {{ sub.grade or "-" }}</div>
+              <div>Remarks: {{ sub.remarks or "-" }}</div>
+            {% else %}
+              <div class="text-slate-500">Not submitted yet</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="mt-4 border-t pt-4">
+          {% if sub and sub.status == "graded" %}
+            <div class="text-sm text-slate-500">Graded homework cannot be resubmitted.</div>
+          {% else %}
+            <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input type="hidden" name="homework_id" value="{{ row.id }}">
+              <textarea name="text_answer" class="border rounded px-3 py-2" placeholder="Write your answer">{{ sub.text_answer if sub else "" }}</textarea>
+              <div>
+                <label class="text-sm text-slate-600">Upload file (PDF/Image/Doc)</label>
+                <input type="file" name="file" class="w-full border rounded px-3 py-2">
+                {% if sub and sub.file_path %}
+                  <div class="text-xs mt-1">
+                    Current: <a class="text-blue-600" href="/{{ sub.file_path }}" target="_blank">View</a>
+                  </div>
+                {% endif %}
+              </div>
+              <div>
+                <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">
+                  {% if sub %}Update Submission{% else %}Submit{% endif %}
+                </button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

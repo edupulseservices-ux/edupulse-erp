@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "_pwa.html" %}
+    <title>Login - EduPulse ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center">
+    <div class="bg-white shadow-sm rounded-lg p-8 w-full max-w-md">
+      <h1 class="text-xl font-semibold mb-6">Sign in</h1>
+      <form method="post" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Email</label>
+          <input name="email" type="email" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Password</label>
+          <input name="password" type="password" class="w-full border rounded px-3 py-2" required>
+        </div>
+        <button class="w-full bg-slate-900 text-white py-2 rounded" type="submit">Login</button>
+      </form>
+      <div class="mt-4 text-sm">
+        New student? <a class="text-slate-900 font-semibold" href="/signup">Create an account</a>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mt-4 space-y-2">
+            {% for category, message in messages %}
+              <div class="text-sm text-red-700">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </body>
+</html>

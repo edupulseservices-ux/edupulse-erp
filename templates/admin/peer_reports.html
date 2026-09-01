@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Peer Reports</h1>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200">
+          <th class="py-2 pr-3 border-r border-slate-200">Reporter</th>
+          <th class="pr-3 border-r border-slate-200">Target</th>
+          <th class="pr-3 border-r border-slate-200">Content</th>
+          <th class="pr-3 border-r border-slate-200">Reason</th>
+          <th class="pr-3 border-r border-slate-200">Details</th>
+          <th class="pr-3 border-r border-slate-200">Status</th>
+          <th class="pr-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in items %}
+          {% set post = (posts | default({})).get(r.target_id) if r.target_type == "post" else None %}
+          {% set reply = (replies | default({})).get(r.target_id) if r.target_type == "reply" else None %}
+          <tr class="border-b border-slate-200 align-top">
+            <td class="py-2 pr-3 border-r border-slate-200">{{ r.reporter.full_name if r.reporter else "-" }}</td>
+            <td class="pr-3 border-r border-slate-200">{{ r.target_type }} #{{ r.target_id }}</td>
+            <td class="pr-3 border-r border-slate-200 max-w-[340px] text-xs whitespace-pre-line">
+              {% if post %}
+                <div class="font-semibold">{{ post.title }}</div>
+                <div class="text-slate-600">{{ post.description }}</div>
+              {% elif reply %}
+                <div class="text-slate-600">{{ reply.body }}</div>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="pr-3 border-r border-slate-200">{{ r.reason }}</td>
+            <td class="pr-3 border-r border-slate-200 max-w-[300px] text-xs whitespace-pre-line">{{ r.details or "-" }}</td>
+            <td class="pr-3 border-r border-slate-200">{{ r.status }}</td>
+            <td>
+              <form method="post" class="flex flex-wrap gap-2">
+                <input type="hidden" name="report_id" value="{{ r.id }}">
+                <button class="bg-slate-800 text-white px-3 py-1 rounded" type="submit" name="action" value="dismiss">Dismiss</button>
+                {% if r.target_type == "post" %}
+                  <button class="bg-red-600 text-white px-3 py-1 rounded" type="submit" name="action" value="hide_post">Hide Post</button>
+                {% else %}
+                  <button class="bg-red-600 text-white px-3 py-1 rounded" type="submit" name="action" value="hide_reply">Hide Reply</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="7">No reports.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

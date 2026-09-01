@@ -1,0 +1,74 @@
+{% extends "librarian/base.html" %}
+{% block title %}Issue/Return | Librarian{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Issue / Return</h1>
+  <div class="bg-white rounded border p-4 mb-4">
+    <h2 class="font-semibold mb-3">Issue Book</h2>
+    <form method="post" class="grid md:grid-cols-4 gap-3">
+      <input type="hidden" name="action" value="issue">
+      <select class="border rounded px-3 py-2" name="book_id" required>
+        <option value="">Book</option>
+        {% for b in books %}<option value="{{ b.id }}">{{ b.title }} ({{ b.available_copies }}/{{ b.total_copies }})</option>{% endfor %}
+      </select>
+      <select class="border rounded px-3 py-2" name="borrower_type" id="borrower_type" required>
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+      <select class="border rounded px-3 py-2" name="borrower_id" id="borrower_id" required>
+        {% for s in students %}<option data-type="student" value="{{ s.id }}">{{ s.full_name }} (Student)</option>{% endfor %}
+        {% for t in teachers %}<option data-type="teacher" value="{{ t.id }}" style="display:none">{{ t.full_name }} (Teacher)</option>{% endfor %}
+      </select>
+      <input class="border rounded px-3 py-2" type="date" name="due_on" required>
+      <div class="md:col-span-4"><button class="bg-slate-900 text-white px-4 py-2 rounded">Issue</button></div>
+    </form>
+  </div>
+  <div class="bg-white rounded border p-4">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left border-b"><th class="py-2 pr-4">Book</th><th class="py-2 pr-4">Borrower</th><th class="py-2 pr-4">Due</th><th class="py-2 pr-4">Status</th><th class="py-2 pr-4">Action</th></tr></thead>
+      <tbody>
+        {% for i in items %}
+          <tr class="border-b">
+            <td class="py-2 pr-4">{{ i.book.title if i.book else "-" }}</td>
+            <td class="py-2 pr-4">{% if i.student %}{{ i.student.full_name }}{% elif i.teacher %}{{ i.teacher.full_name }}{% else %}-{% endif %}</td>
+            <td class="py-2 pr-4">{{ i.due_on }}</td>
+            <td class="py-2 pr-4">{{ i.status }}</td>
+            <td class="py-2 pr-4">
+              {% if i.status != "returned" %}
+                <form method="post" class="flex gap-2">
+                  <input type="hidden" name="action" value="return">
+                  <input type="hidden" name="issue_id" value="{{ i.id }}">
+                  <input class="border rounded px-2 py-1 w-20" name="fine_amount" type="number" step="0.01" min="0" placeholder="Fine">
+                  <button class="border px-3 py-1 rounded">Return</button>
+                </form>
+              {% else %}
+                <span class="text-slate-500">Completed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td class="py-3 text-slate-500" colspan="5">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <script>
+    (function () {
+      const typeEl = document.getElementById("borrower_type");
+      const borrowerEl = document.getElementById("borrower_id");
+      if (!typeEl || !borrowerEl) return;
+      function filterBorrowers() {
+        const t = typeEl.value;
+        let firstVisible = null;
+        Array.from(borrowerEl.options).forEach((opt) => {
+          const visible = opt.dataset.type === t;
+          opt.style.display = visible ? "" : "none";
+          if (visible && !firstVisible) firstVisible = opt;
+        });
+        if (firstVisible) borrowerEl.value = firstVisible.value;
+      }
+      typeEl.addEventListener("change", filterBorrowers);
+      filterBorrowers();
+    })();
+  </script>
+{% endblock %}
+

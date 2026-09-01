@@ -1,0 +1,67 @@
+{% extends "student/base.html" %}
+{% block title %}My Achievements{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-semibold">My Achievements</h1>
+    <div class="flex gap-2">
+      <a href="/student/portfolio" class="bg-slate-900 text-white px-3 py-2 rounded text-sm">Portfolio</a>
+      <a href="/student/cv" class="bg-slate-900 text-white px-3 py-2 rounded text-sm">CV</a>
+    </div>
+  </div>
+  <div class="bg-white p-4 rounded border mb-4">
+    <div class="text-lg font-semibold">{{ student.full_name }}</div>
+    <div class="text-sm text-slate-500">{{ student.student_class.name }}-{{ student.student_class.section }}</div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border mb-4 space-y-3">
+    <h2 class="font-semibold">Upload My Achievement / Result</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <input name="title" class="border rounded px-3 py-2" placeholder="Title" required>
+      <input name="category" class="border rounded px-3 py-2" placeholder="Category (Academic/Sports/etc.)" required>
+      <input name="level" class="border rounded px-3 py-2" placeholder="Level (School/State/National)" required>
+      <input name="event_name" class="border rounded px-3 py-2" placeholder="Event name">
+      <input name="organizer" class="border rounded px-3 py-2" placeholder="Organizer">
+      <input name="event_date" type="date" class="border rounded px-3 py-2" required>
+      <input name="position" class="border rounded px-3 py-2" placeholder="Position/Rank">
+      <input name="score" class="border rounded px-3 py-2" placeholder="Score/Grade">
+    </div>
+    <input name="proof" type="file" class="border rounded px-3 py-2 w-full">
+    <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Upload</button>
+  </form>
+  <div class="bg-white p-4 rounded border">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Title</th>
+          <th>Category</th>
+          <th>Level</th>
+          <th>Date</th>
+          <th>Proof</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.title }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.level }}</td>
+            <td>{{ row.event_date }}</td>
+            <td>
+              {% if row.proof_path %}
+                <a class="text-blue-600" href="/uploads/{{ row.proof_path | replace('uploads/', '') }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              <a class="text-blue-600" href="/student/achievements/report/{{ row.id }}" target="_blank">Download</a>
+            </td>
+          </tr>
+        {% endfor %}
+        {% if items|length == 0 %}
+          <tr><td class="py-2 text-slate-500" colspan="6">No achievements yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

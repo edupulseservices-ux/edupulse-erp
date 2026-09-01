@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Achievement Report</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { margin-bottom: 4px; }
+      .meta { color: #475569; margin-bottom: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid #e2e8f0; text-align: left; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Student Achievement Report</h1>
+    <div class="meta">{{ student.full_name }} | {{ student.student_class.name }}-{{ student.student_class.section }}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Level</th>
+          <th>Position</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr>
+            <td>{{ row.event_date }}</td>
+            <td>{{ row.title }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.level }}</td>
+            <td>{{ row.position or "-" }}</td>
+            <td>{{ row.score or "-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>

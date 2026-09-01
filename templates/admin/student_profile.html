@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="mb-4 flex items-end justify-between"><div><p class="text-[9px] font-bold uppercase tracking-[.22em] text-slate-400">Administration record</p><h1 class="font-serif text-3xl">Student Profile</h1></div><a href="/admin/students/{{ student.id }}/edit" class="border border-slate-900 px-4 py-2 text-xs font-bold uppercase tracking-[.14em] hover:bg-slate-900 hover:text-white">Edit student</a></div>
+  <div class="mb-6 overflow-hidden border-y border-slate-300 bg-white">
+    <div class="grid lg:grid-cols-[280px_1fr]">
+      <div class="bg-slate-900 p-6 text-white">
+        {% if student.photo_path %}<img src="/uploads/{{ student.photo_path | replace('uploads/','') }}" class="mb-5 h-28 w-28 rounded-full object-cover ring-2 ring-white/50" alt="{{ student.full_name }}">{% endif %}
+        <p class="text-[9px] font-bold uppercase tracking-[.22em] text-slate-400">Student record</p><h2 class="mt-1 font-serif text-3xl">{{ student.full_name }}</h2><p class="mt-2 text-sm text-slate-300">{{ student.student_class.name }}-{{ student.student_class.section }} / {{ student.academic_year.name }}</p>
+      </div>
+      <dl class="grid sm:grid-cols-2 xl:grid-cols-3">
+        {% for label,value in [
+          ('Admission number',student.admission_no),('Roll number',student.roll_no),('Gender',student.gender),
+          ('Date of birth',student.dob),('Guardian name',student.guardian_name),('Guardian phone',student.guardian_phone),
+          ('Login email',student.user.email if student.user else none),('Account status','Active' if student.user and student.user.is_active else 'No active login'),
+          ('Student status',student.status),('Alumni','Yes' if student.is_alumni else 'No'),('Canteen points',student.canteen_points),('Created',student.created_at)
+        ] %}
+        <div class="border-b border-r border-slate-200 p-4"><dt class="text-[9px] font-bold uppercase tracking-[.18em] text-slate-400">{{ label }}</dt><dd class="mt-2 break-words text-sm font-semibold">{{ value if value is not none and value != '' else 'Not provided' }}</dd></div>
+        {% endfor %}
+        <div class="border-r border-slate-200 p-4 sm:col-span-2 xl:col-span-3"><dt class="text-[9px] font-bold uppercase tracking-[.18em] text-slate-400">Address</dt><dd class="mt-2 whitespace-pre-line text-sm">{{ student.address or 'Not provided' }}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded border mb-6">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold">Non-Academic + Academic Correlation</h2>
+      <a class="text-blue-600 text-sm" href="/admin/non-academic-warning-signs?class_id={{ student.class_id }}">Open Warning Feed</a>
+    </div>
+    {% if signal %}
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+        <div class="border rounded p-3">
+          <div class="text-xs text-slate-500">Academic Drop</div>
+          <div class="font-semibold">
+            {% if signal.academic_decline %}
+              -{{ "%.1f"|format(signal.academic_drop) }} pts
+            {% elif signal.academic_current is not none and signal.academic_previous is not none %}
+              Stable
+            {% else %}
+              Insufficient data
+            {% endif %}
+          </div>
+        </div>
+        <div class="border rounded p-3">
+          <div class="text-xs text-slate-500">Cafeteria Spending Drop</div>
+          <div class="font-semibold">{{ "%.1f"|format(signal.cafeteria_drop) }}%</div>
+        </div>
+        <div class="border rounded p-3">
+          <div class="text-xs text-slate-500">Library Visit Drop</div>
+          <div class="font-semibold">{{ "%.1f"|format(signal.library_drop) }}%</div>
+        </div>
+        <div class="border rounded p-3">
+          <div class="text-xs text-slate-500">Extracurricular Drop</div>
+          <div class="font-semibold">{{ "%.1f"|format(signal.extracurricular_drop) }}%</div>
+        </div>
+      </div>
+      <div class="mt-3 text-sm">
+        <span class="font-semibold">Signals:</span>
+        {% if signal.reasons %}
+          {{ signal.reasons | join(", ") }}
+        {% else %}
+          No non-academic warning signal in this comparison window.
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="text-sm text-slate-500">No data available yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="bg-white p-4 rounded border">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold">Achievements</h2>
+      <a class="text-blue-600" href="/teacher/achievements/report?student_id={{ student.id }}" target="_blank">Print Report</a>
+    </div>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b">
+          <th class="py-2">Title</th>
+          <th>Category</th>
+          <th>Level</th>
+          <th>Date</th>
+          <th>Proof</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in achievements %}
+          <tr class="border-b">
+            <td class="py-2">{{ row.title }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.level }}</td>
+            <td>{{ row.event_date }}</td>
+            <td>
+              {% if row.proof_path %}
+                <a class="text-blue-600" href="/uploads/{{ row.proof_path | replace('uploads/', '') }}" target="_blank">View</a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Recent Cafeteria Transactions</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Date</th>
+            <th>Amount</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in recent_cafeteria %}
+            <tr class="border-b">
+              <td class="py-2">{{ tx.transaction_date }}</td>
+              <td>{{ "%.2f"|format(tx.amount|float) }}</td>
+              <td>{{ tx.source }}</td>
+            </tr>
+          {% endfor %}
+          {% if recent_cafeteria|length == 0 %}
+            <tr><td colspan="3" class="py-2 text-slate-500">No cafeteria transactions found.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white p-4 rounded border">
+      <h2 class="font-semibold mb-2">Recent Library Activity</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Book</th>
+            <th>Issued</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in recent_library %}
+            <tr class="border-b">
+              <td class="py-2">{{ issue.book.title if issue.book else "-" }}</td>
+              <td>{{ issue.issued_on }}</td>
+              <td>{{ issue.status }}</td>
+            </tr>
+          {% endfor %}
+          {% if recent_library|length == 0 %}
+            <tr><td colspan="3" class="py-2 text-slate-500">No library activity found.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

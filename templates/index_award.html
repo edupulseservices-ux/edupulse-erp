@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduPulse ERP | The School Operating System</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #120f0a;
+      --bg-soft: #1a1610;
+      --ink: #f5efe2;
+      --muted: #baac94;
+      --line: rgba(216, 182, 121, 0.22);
+      --card: rgba(24, 20, 14, 0.72);
+      --accent: #c7a26b;
+      --accent-2: #8db09a;
+      --accent-3: #e8d0a4;
+      --danger: #b14b3e;
+      --ok: #4b8a5e;
+      --radius: 18px;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(1200px 680px at 8% -10%, rgba(141, 176, 154, 0.2), transparent 60%),
+        radial-gradient(980px 620px at 95% 0%, rgba(199, 162, 107, 0.22), transparent 58%),
+        linear-gradient(150deg, var(--bg), #0e0c09 55%, #141109);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    #hero-scene {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.08;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 20% 30%, #fff 1px, transparent 1px),
+        radial-gradient(circle at 80% 70%, #fff 1px, transparent 1px);
+      background-size: 3px 3px, 4px 4px;
+      background-position: 0 0, 1px 1px;
+    }
+    .wrap {
+      width: min(var(--max), calc(100% - 48px));
+      margin-inline: auto;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(15, 12, 9, 0.55);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 72px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Syne", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(199, 162, 107, 0.45);
+      background: #fff;
+    }
+    .brand small {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: -2px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(199, 162, 107, 0.75);
+    }
+    .btn.primary {
+      border: none;
+      color: #1a1208;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      box-shadow: 0 12px 30px rgba(199, 162, 107, 0.22);
+    }
+    .btn.ghost {
+      background: rgba(199, 162, 107, 0.08);
+    }
+    .hero {
+      min-height: calc(100vh - 72px);
+      display: grid;
+      align-items: center;
+      padding: 56px 0 34px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 22px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(199, 162, 107, 0.42);
+      color: #e2d2b6;
+      background: rgba(25, 20, 12, 0.5);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(2rem, 5vw, 5.3rem);
+      line-height: 0.95;
+      margin: 0 0 14px;
+      max-width: 16ch;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+      color: #d9cbb2;
+      max-width: 54ch;
+      line-height: 1.55;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(18, 15, 11, 0.62);
+    }
+    .metric strong {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.2rem, 2.6vw, 2rem);
+      line-height: 1;
+      margin-bottom: 5px;
+      color: #f8ecd7;
+    }
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .visual-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.32);
+      align-self: end;
+    }
+    .visual-card h3 {
+      margin: 2px 0 8px;
+      font-family: "Syne", sans-serif;
+      font-size: 1.25rem;
+    }
+    .visual-card p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #d3c3aa;
+      line-height: 1.45;
+    }
+    .mosaic {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 140px 110px;
+      gap: 8px;
+    }
+    .mosaic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(199, 162, 107, 0.32);
+    }
+    .mosaic img:first-child { grid-row: 1 / span 2; }
+    .mini-row {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      background: rgba(22, 17, 12, 0.6);
+    }
+    .mini b { display: block; font-size: 13px; color: #f3e2c8; }
+    .mini span { font-size: 11px; color: #bfae93; }
+    .section {
+      padding: 76px 0;
+      border-top: 1px solid rgba(199, 162, 107, 0.18);
+    }
+    .section h2 {
+      margin: 0 0 8px;
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.8rem);
+      line-height: 1.06;
+    }
+    .section .lead {
+      margin: 0 0 24px;
+      color: #cdbca1;
+      max-width: 62ch;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .card {
+      grid-column: span 4;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: rgba(20, 16, 10, 0.68);
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(199, 162, 107, 0.1), transparent 45%);
+      pointer-events: none;
+    }
+    .card h3 {
+      margin: 0 0 7px;
+      font-size: 1.02rem;
+      font-family: "Syne", sans-serif;
+      letter-spacing: 0.01em;
+    }
+    .card p {
+      margin: 0;
+      color: #cab99f;
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 34ch;
+    }
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .t-item {
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      background: rgba(19, 15, 10, 0.72);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .t-item b { font-family: "Syne", sans-serif; }
+    .t-item span { color: #d4c2a4; font-size: 14px; }
+    .cta-panel {
+      padding: 26px;
+      border: 1px solid rgba(199, 162, 107, 0.35);
+      border-radius: 22px;
+      background:
+        linear-gradient(130deg, rgba(199, 162, 107, 0.18), rgba(141, 176, 154, 0.14)),
+        rgba(22, 17, 12, 0.74);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .cta-panel p {
+      margin: 6px 0 0;
+      color: #d8c8ac;
+      max-width: 58ch;
+    }
+    .footer {
+      padding: 24px 0 36px;
+      color: #9e8f77;
+      font-size: 12px;
+      border-top: 1px solid rgba(199, 162, 107, 0.2);
+    }
+    .footer a { color: #ccb48f; }
+    @media (max-width: 1080px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .signal-card { max-width: 640px; }
+      .card { grid-column: span 6; }
+    }
+    @media (max-width: 780px) {
+      .wrap { width: min(var(--max), calc(100% - 28px)); }
+      .topbar-inner { min-height: 64px; }
+      .brand span { font-size: 14px; }
+      .nav-actions .btn.ghost { display: none; }
+      .hero { padding-top: 34px; }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .card { grid-column: span 12; }
+      .t-item { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+      #hero-scene, .grain { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hero-scene"></canvas>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='favicon.png') }}" alt="EduPulse logo">
+        <div>
+          <span>EduPulse ERP</span>
+          <small>DPS Varanasi</small>
+        </div>
+      </div>
+      <nav class="nav-actions">
+        <a href="/?landing=original" class="btn ghost">Original Landing</a>
+        <a href="/signup" class="btn">Student Signup</a>
+        <a href="/login" class="btn primary">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Institution-Grade Learning Infrastructure</span>
+          <h1>School ERP With A Premium Front Door.</h1>
+          <p>One place for academics, communication, operations and growth - clean UX, role-safe access, real workflows.</p>
+          <div class="hero-ctas">
+            <a href="/login" class="btn primary">Enter EduPulse</a>
+            <a href="/signup" class="btn">Student Onboarding</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>10+</strong>
+              <span>Core modules integrated</span>
+            </div>
+            <div class="metric">
+              <strong>Role-Safe</strong>
+              <span>Strict access boundaries</span>
+            </div>
+            <div class="metric">
+              <strong>1 Platform</strong>
+              <span>Academic + operations + growth</span>
+            </div>
+          </div>
+        </div>
+        <aside class="visual-card reveal">
+          <span class="eyebrow">Campus Preview</span>
+          <h3>DPS x EduPulse</h3>
+          <p>High-trust school operations with a modern interface your students, teachers and leadership can use daily.</p>
+          <div class="mosaic">
+            <img src="{{ url_for('static', filename='school1.jpeg') }}" alt="Campus view">
+            <img src="{{ url_for('static', filename='school3.jpeg') }}" alt="Students">
+            <img src="https://www.dpsvaranasi.com/uploads/homepage/slider/banner_pm_mma1699450118.png" alt="School activity">
+          </div>
+          <div class="mini-row">
+            <div class="mini"><b>Role Based</b><span>Secure access</span></div>
+            <div class="mini"><b>Integrated</b><span>One ERP</span></div>
+            <div class="mini"><b>Scalable</b><span>Production ready</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2 class="reveal">Core Modules</h2>
+        <p class="lead reveal">Focused blocks. Fast actions. Clear ownership.</p>
+        <div class="grid">
+          <article class="card reveal">
+            <h3>Academic Control</h3>
+            <p>Attendance, homework, results, competitions, achievements.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Leadership Governance</h3>
+            <p>Approvals, circulars, audits, institution-wide visibility.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Student Growth Stack</h3>
+            <p>Vidyasetu, portfolio, CV, mentoring and student growth.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Communication Fabric</h3>
+            <p>InMail, messaging, leave flow and meetings.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Library Operations</h3>
+            <p>Librarian login, inventory, issue-return and due tracking.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Future-Ready Intelligence</h3>
+            <p>Schema-ready for analytics and advanced planning features.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2 class="reveal">Daily Flow</h2>
+        <p class="lead reveal">A compact lifecycle from class action to leadership insight.</p>
+        <div class="timeline">
+          <div class="t-item reveal">
+            <b>08:00 AM</b>
+            <span>Attendance marked once, visible everywhere needed.</span>
+          </div>
+          <div class="t-item reveal">
+            <b>10:30 AM</b>
+            <span>Homework, achievements and competitions stay synchronized.</span>
+          </div>
+          <div class="t-item reveal">
+            <b>01:00 PM</b>
+            <span>Student activity and requests continue through role workflows.</span>
+          </div>
+          <div class="t-item reveal">
+            <b>04:00 PM</b>
+            <span>Leadership monitors exceptions, approvals and communication.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="cta-panel reveal">
+          <div>
+            <h2>Built for Serious Institutions.</h2>
+            <p>Secure entry only through authenticated routes. No role dashboard is exposed directly on landing.</p>
+          </div>
+          <div class="hero-ctas" style="margin:0;">
+            <a href="/login" class="btn primary">Login</a>
+            <a href="/signup" class="btn">Student Signup</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>EduPulse ERP · Designed for production school operations.</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    (function () {
+      if (!window.THREE) return;
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("hero-scene");
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0.8, 14);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const count = 130;
+      const pos = new Float32Array(count * 3);
+      const cols = new Float32Array(count * 3);
+      const palette = [0xc7a26b, 0x8db09a, 0xe8d0a4, 0xd6b07e];
+
+      for (let i = 0; i < count; i++) {
+        const j = i * 3;
+        const r = 4 + Math.random() * 6;
+        const a = Math.random() * Math.PI * 2;
+        const y = (Math.random() - 0.5) * 5;
+        pos[j] = Math.cos(a) * r;
+        pos[j + 1] = y;
+        pos[j + 2] = Math.sin(a) * r * 0.75;
+        const c = new THREE.Color(palette[(Math.random() * palette.length) | 0]);
+        cols[j] = c.r;
+        cols[j + 1] = c.g;
+        cols[j + 2] = c.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.09,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9
+      });
+      const points = new THREE.Points(geo, mat);
+      group.add(points);
+
+      const edgePos = [];
+      for (let i = 0; i < count; i++) {
+        for (let j = i + 1; j < count; j++) {
+          const dx = pos[i * 3] - pos[j * 3];
+          const dy = pos[i * 3 + 1] - pos[j * 3 + 1];
+          const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          if (d < 2.15 && Math.random() > 0.44) {
+            edgePos.push(
+              pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2],
+              pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]
+            );
+          }
+        }
+      }
+      const edgeGeo = new THREE.BufferGeometry();
+      edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edgePos, 3));
+      const edges = new THREE.LineSegments(
+        edgeGeo,
+        new THREE.LineBasicMaterial({ color: 0xb99563, transparent: true, opacity: 0.18 })
+      );
+      group.add(edges);
+
+      const starsGeo = new THREE.BufferGeometry();
+      const starsCount = 1100;
+      const starsPos = new Float32Array(starsCount * 3);
+      for (let i = 0; i < starsCount * 3; i += 3) {
+        starsPos[i] = (Math.random() - 0.5) * 66;
+        starsPos[i + 1] = (Math.random() - 0.5) * 46;
+        starsPos[i + 2] = (Math.random() - 0.5) * 40 - 12;
+      }
+      starsGeo.setAttribute("position", new THREE.BufferAttribute(starsPos, 3));
+      const stars = new THREE.Points(
+        starsGeo,
+        new THREE.PointsMaterial({ color: 0xf7e2bf, size: 0.028, transparent: true, opacity: 0.42 })
+      );
+      scene.add(stars);
+
+      const base = pos.slice();
+      const pointer = { x: 0, y: 0 };
+      window.addEventListener("mousemove", (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      function resize() {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      let t = 0;
+      function render() {
+        requestAnimationFrame(render);
+        if (!reduce) {
+          t += 0.0045;
+          const arr = geo.attributes.position.array;
+          for (let i = 0; i < count; i++) {
+            const j = i * 3;
+            arr[j] = base[j] + Math.sin(t + i * 0.27) * 0.06;
+            arr[j + 1] = base[j + 1] + Math.cos(t * 1.15 + i * 0.11) * 0.06;
+          }
+          geo.attributes.position.needsUpdate = true;
+          group.rotation.y += (pointer.x * 0.15 - group.rotation.y) * 0.02;
+          group.rotation.x += (-pointer.y * 0.08 - group.rotation.x) * 0.02;
+          stars.rotation.y += 0.0002;
+        }
+        renderer.render(scene, camera);
+      }
+      render();
+    })();
+
+    (function () {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.from(".reveal", {
+        y: 24,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.09,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: "main",
+          start: "top 80%"
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

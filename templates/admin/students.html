@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Students</h1>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border space-y-3">
+      <h2 class="font-semibold">Create Student</h2>
+      <input name="admission_no" class="w-full border rounded px-3 py-2" placeholder="Admission no" required>
+      <input name="full_name" class="w-full border rounded px-3 py-2" placeholder="Full name" required>
+      <input name="email" class="w-full border rounded px-3 py-2" placeholder="Email (optional)">
+      <input name="password" type="password" class="w-full border rounded px-3 py-2" placeholder="Password (for login)">
+      <div class="grid grid-cols-2 gap-2">
+        <input name="roll_no" class="w-full border rounded px-3 py-2" placeholder="Roll no">
+        <input name="gender" class="w-full border rounded px-3 py-2" placeholder="Gender">
+      </div>
+      <input name="dob" type="date" class="w-full border rounded px-3 py-2">
+      <div class="grid grid-cols-2 gap-2">
+        <input name="guardian_name" class="w-full border rounded px-3 py-2" placeholder="Guardian name">
+        <input name="guardian_phone" class="w-full border rounded px-3 py-2" placeholder="Guardian phone">
+      </div>
+      <textarea name="address" class="w-full border rounded px-3 py-2" placeholder="Address"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="adm_class_name" class="w-full border rounded px-3 py-2" required>
+          <option value="">Class</option>
+          {% for name in classes|map(attribute='name')|unique|list %}
+            <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <select id="adm_class_section" class="w-full border rounded px-3 py-2" required>
+          <option value="">Section</option>
+        </select>
+      </div>
+      <input type="hidden" name="class_id" id="adm_class_id">
+      <select name="academic_year_id" class="w-full border rounded px-3 py-2" required>
+        <option value="">Select Academic Year</option>
+        {% for year in years %}
+          <option value="{{ year.id }}">{{ year.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="user_id" class="w-full border rounded px-3 py-2">
+        <option value="">Linked user (optional)</option>
+        {% for user in users %}
+          <option value="{{ user.id }}">{{ user.full_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="photo" type="file" class="w-full border rounded px-3 py-2">
+      <button class="bg-slate-900 text-white px-4 py-2 rounded" type="submit">Create</button>
+    </form>
+    <div class="bg-white p-4 rounded border">
+      <div class="mb-4 flex items-end justify-between gap-3"><div><p class="text-[9px] font-bold uppercase tracking-[.22em] text-slate-400">Student directory</p><h2 class="font-serif text-2xl">Existing Students</h2></div><input id="student-search" class="w-48 border-b border-slate-900 bg-transparent pb-1 text-sm outline-none" placeholder="Search students"></div>
+      <div id="student-grid" class="grid gap-3 sm:grid-cols-2">
+        {% for student in students %}
+        <article data-search="{{ student.full_name|lower }} {{ student.admission_no|lower }} {{ student.roll_no|default('',true)|lower }} {{ student.student_class.name|lower }} {{ student.student_class.section|lower }}" data-href="/admin/students/{{ student.id }}" class="student-directory-card group cursor-pointer border border-slate-200 p-4 transition hover:border-slate-900 hover:shadow-lg">
+          <div class="flex items-start gap-3">{% if student.photo_path %}<img src="/uploads/{{ student.photo_path | replace('uploads/','') }}" class="h-12 w-12 rounded-full object-cover" alt="">{% else %}<div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-slate-100 font-serif text-xl">{{ student.full_name[:1] }}</div>{% endif %}<div class="min-w-0 flex-1"><h3 class="font-serif text-lg">{{ student.full_name }}</h3><p class="text-xs text-slate-500">{{ student.student_class.name }}-{{ student.student_class.section }} / Admission {{ student.admission_no }}</p></div><span>&rarr;</span></div>
+          <div class="mt-4 flex justify-between border-t border-slate-200 pt-3 text-[10px] uppercase tracking-wider text-slate-500"><span>{{ student.status }}</span><span>Open full record</span></div>
+        </article>
+        {% endfor %}
+      </div>
+      <p id="student-empty" class="hidden py-10 text-center text-sm text-slate-400">No students match this search.</p>
+      <table class="hidden">
+        <thead>
+          <tr class="text-left border-b">
+            <th class="py-2">Name</th>
+            <th>Admission</th>
+            <th>Class</th>
+            <th>Reset Password</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr class="border-b">
+              <td class="py-2"><a class="text-blue-600" href="/admin/students/{{ student.id }}">{{ student.full_name }}</a></td>
+              <td>{{ student.admission_no }}</td>
+              <td>{{ student.student_class.name }}-{{ student.student_class.section }}</td>
+              <td>
+                {% if student.user %}
+                  <form method="post" action="/admin/users/{{ student.user.id }}/reset-password" class="flex gap-2">
+                    <input name="new_password" type="password" class="border rounded px-2 py-1" placeholder="New password" required>
+                    <button class="bg-slate-900 text-white px-3 py-1 rounded" type="submit">Reset</button>
+                  </form>
+                {% else %}
+                  <span class="text-slate-500 text-xs">No login account</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="/admin/students/{{ student.id }}/delete" onsubmit="return confirm('Delete this student?');">
+                  <button class="text-red-600 hover:underline" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const admClassData = [
+    {% for c in classes %}
+      { id: {{ c.id }}, name: "{{ c.name }}", section: "{{ c.section }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const classNameEl = document.getElementById("adm_class_name");
+  const classSectionEl = document.getElementById("adm_class_section");
+  const classIdEl = document.getElementById("adm_class_id");
+
+  const SECTIONS = ["A","B","C","D","E","F","G","H"];
+  function fillSections() {
+    classSectionEl.innerHTML = '<option value="">Section</option>' + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("");
+  }
+  function updateClassId() {
+    const name = classNameEl.value;
+    const section = classSectionEl.value;
+    const match = admClassData.find(c => c.name === name && c.section === section);
+    classIdEl.value = match ? match.id : "";
+  }
+  classNameEl.addEventListener("change", updateClassId);
+  classSectionEl.addEventListener("change", updateClassId);
+  fillSections();
+  const studentSearch=document.getElementById("student-search"),studentCards=[...document.querySelectorAll(".student-directory-card")],studentEmpty=document.getElementById("student-empty");
+  studentCards.forEach(card=>card.addEventListener("click",()=>location.href=card.dataset.href));
+  studentSearch?.addEventListener("input",()=>{const q=studentSearch.value.trim().toLowerCase();let count=0;studentCards.forEach(card=>{const show=card.dataset.search.includes(q);card.classList.toggle("hidden",!show);if(show)count++});studentEmpty.classList.toggle("hidden",count!==0)});
+</script>
+{% endblock %}

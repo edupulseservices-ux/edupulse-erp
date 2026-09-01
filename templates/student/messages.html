@@ -1,0 +1,22 @@
+{% extends "student/base.html" %}
+{% block title %}Messages | Student{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Messages</h1>
+  <div class="bg-white p-4 rounded border">
+    <div class="space-y-3">
+      {% for msg in items %}
+        <div class="border rounded p-3">
+          <div class="font-semibold">{{ msg.subject }}</div>
+          <div class="text-xs text-slate-500">
+            From {{ msg.teacher.full_name if msg.teacher else "-" }} · {{ msg.created_at }}
+          </div>
+          <p class="text-sm mt-2">{{ msg.body | truncate(200, True) }}</p>
+          <a class="text-blue-600 text-sm" href="/student/messages/{{ msg.id }}">Open Thread</a>
+        </div>
+      {% endfor %}
+      {% if items|length == 0 %}
+        <div class="text-sm text-slate-500">No messages yet.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
